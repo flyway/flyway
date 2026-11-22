@@ -95,8 +95,39 @@ public class MigrateCommandExtension implements CommandExtension<MigrateResult> 
                 }
             }
 
+            // Record emptiness before creating schemas. Creating a missing schema also creates
+            // the history table, which would skip this baseline and non-empty-schema check.
+            final boolean schemaHistoryExisted = schemaHistory.exists();
+            final Collection<Schema> nonEmptySchemas = new ArrayList<>();
+            if (!schemaHistoryExisted) {
+                for (final Schema schema : schemas) {
+                    if (schema.exists() && !schema.empty()) {
+                        nonEmptySchemas.add(schema);
+                    }
+                }
+            }
+
+            final boolean preserveNonEmptyDecision = !schemaHistoryExisted
+                && !nonEmptySchemas.isEmpty()
+                && !config.isSkipExecutingMigrations();
+            if (preserveNonEmptyDecision
+                && !config.isBaselineOnMigrate()
+                && !schemaHistory.exists()) {
+                // Second check for MySQL which is sometimes flaky otherwise
+                throw nonEmptySchemaWithoutHistory(nonEmptySchemas);
+            }
+
+            final boolean deferSchemaHistoryInitialization = preserveNonEmptyDecision
+                && config.isBaselineOnMigrate()
+                && !schemaHistory.exists();
+            List<Schema> schemasCreatedWithoutHistory = List.of();
             if (config.isCreateSchemas()) {
-                new DbSchemas(database, schemas, schemaHistory, callbackExecutor).create(false);
+                final DbSchemas dbSchemas = new DbSchemas(database, schemas, schemaHistory, callbackExecutor);
+                if (deferSchemaHistoryInitialization) {
+                    schemasCreatedWithoutHistory = dbSchemas.create(false, false);
+                } else {
+                    dbSchemas.create(false);
+                }
             } else if (!defaultSchema.exists()) {
                 LOG.warn("The configuration option 'createSchemas' is false.\n"
                     + "However, the schema history table still needs a schema to reside in.\n"
@@ -106,13 +137,6 @@ public class MigrateCommandExtension implements CommandExtension<MigrateResult> 
             }
 
             if (!schemaHistory.exists()) {
-                final Collection<Schema> nonEmptySchemas = new ArrayList<>();
-                for (final Schema schema : schemas) {
-                    if (schema.exists() && !schema.empty()) {
-                        nonEmptySchemas.add(schema);
-                    }
-                }
-
                 if (nonEmptySchemas.isEmpty() && config.isBaselineOnMigrate()) {
                     LOG.info(
                         "All configured schemas are empty; a baseline marker will not be added to Flyway's schema history table. "
@@ -128,19 +152,16 @@ public class MigrateCommandExtension implements CommandExtension<MigrateResult> 
                             config.getBaselineDescription(),
                             callbackExecutor,
                             database).baseline();
-                    } else {
+                    } else if (!schemaHistory.exists()) {
                         // Second check for MySQL which is sometimes flaky otherwise
-                        if (!schemaHistory.exists()) {
-                            throw new FlywayException("Found non-empty schema(s) "
-                                + StringUtils.collectionToCommaDelimitedString(nonEmptySchemas)
-                                + " but no schema history table. Use baseline()"
-                                + " or set baselineOnMigrate to true to initialize the schema history table.",
-                                CoreErrorCode.NON_EMPTY_SCHEMA_WITHOUT_SCHEMA_HISTORY_TABLE);
-                        }
+                        throw nonEmptySchemaWithoutHistory(nonEmptySchemas);
                     }
                 }
 
                 schemaHistory.create(false);
+                if (!schemasCreatedWithoutHistory.isEmpty()) {
+                    schemaHistory.addSchemasMarker(schemasCreatedWithoutHistory.toArray(Schema[]::new));
+                }
             }
 
             final MigrateResult result = new DbMigrate(database,
@@ -156,5 +177,13 @@ public class MigrateCommandExtension implements CommandExtension<MigrateResult> 
 
             return result;
         }, true, getTelemetryManager(config));
+    }
+
+    private static FlywayException nonEmptySchemaWithoutHistory(final Collection<Schema> nonEmptySchemas) {
+        return new FlywayException("Found non-empty schema(s) "
+            + StringUtils.collectionToCommaDelimitedString(nonEmptySchemas)
+            + " but no schema history table. Use baseline()"
+            + " or set baselineOnMigrate to true to initialize the schema history table.",
+            CoreErrorCode.NON_EMPTY_SCHEMA_WITHOUT_SCHEMA_HISTORY_TABLE);
     }
 }
