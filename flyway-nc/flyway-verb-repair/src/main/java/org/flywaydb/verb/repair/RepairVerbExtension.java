@@ -94,8 +94,8 @@ public class RepairVerbExtension implements VerbExtension {
 
             stopWatch.stop();
             if (repairResult.repairActions.isEmpty()) {
-                LOG.info("Repair of schema history table " + database.quote(database.getCurrentSchema(),
-                    configuration.getTable()) + " not needed, no migrations need repairing.");
+                LOG.info("No repair needed for schema history table " + database.quote(database.getCurrentSchema(),
+                    configuration.getTable()) + ".");
             } else {
                 LOG.info("Successfully repaired schema history table "
                     + database.quote(database.getCurrentSchema(),
@@ -230,10 +230,8 @@ public class RepairVerbExtension implements VerbExtension {
                 + " failed migration from Schema History table "
                 + context.getDatabase().quote(context.getDatabase().getCurrentSchema(), configuration.getTable()));
         } else {
-            LOG.info("Repair of failed migration in Schema History table "
-                + context.getDatabase()
-                .quote(context.getDatabase().getCurrentSchema(), configuration.getTable())
-                + " not necessary. No failed migration detected.");
+            LOG.debug("No failed migrations found in schema history table "
+                + context.getDatabase().quote(context.getDatabase().getCurrentSchema(), configuration.getTable()));
         }
     }
 
