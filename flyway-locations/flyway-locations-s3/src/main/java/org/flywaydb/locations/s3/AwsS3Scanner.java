@@ -74,7 +74,7 @@ public class AwsS3Scanner extends CloudScanner {
                 .prefix(prefix);
             final ListObjectsV2Request request = builder.build();
             final ListObjectsV2Iterable listObjectResult = s3Client.listObjectsV2Paginator(request);
-            return getLoadableResources(bucketName, listObjectResult);
+            return getLoadableResources(bucketName, listObjectResult, s3Client);
         } catch (final SdkClientException e) {
 
             if (throwOnMissingLocations) {
@@ -108,7 +108,7 @@ public class AwsS3Scanner extends CloudScanner {
                     .stream()
                     .filter(obj -> obj.key().equals(s3Uri.key().orElse(null)))
                     .findFirst()
-                    .map(x -> new AwsS3Resource(bucketName, x, encoding));
+                    .map(x -> new AwsS3Resource(bucketName, x, encoding, s3Client));
             } catch (final SdkClientException e) {
 
                 throw new FlywayException("Could not access s3 location:"
@@ -123,12 +123,12 @@ public class AwsS3Scanner extends CloudScanner {
     }
 
     private Collection<LoadableResource> getLoadableResources(final String bucketName,
-        final ListObjectsV2Iterable listObjectResult) {
+        final ListObjectsV2Iterable listObjectResult, final S3Client s3Client) {
         final SdkIterable<S3Object> objectSummaries = listObjectResult.contents();
         final Collection<LoadableResource> resources = new TreeSet<>();
         for (final S3Object objectSummary : objectSummaries) {
             LOG.debug("Found Amazon S3 resource: " + (bucketName + "/") + objectSummary.key());
-            resources.add(new AwsS3Resource(bucketName, objectSummary, encoding));
+            resources.add(new AwsS3Resource(bucketName, objectSummary, encoding, s3Client));
         }
         return resources;
     }
