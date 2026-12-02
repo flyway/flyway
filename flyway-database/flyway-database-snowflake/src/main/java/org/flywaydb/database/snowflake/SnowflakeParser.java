@@ -30,6 +30,7 @@ import java.util.Locale;
 public class SnowflakeParser extends Parser {
     private static final String ALTERNATIVE_QUOTE = "$$";
     private static final String ALTERNATIVE_QUOTE_SCRIPT = "DECLARE";
+    private static final StatementType CREATE_ALERT = new StatementType();
     private static final List<String> CONDITIONALLY_CREATABLE_OBJECTS = Arrays.asList("AGENT",
         "COLUMN",
         "COMMENT",
@@ -112,13 +113,31 @@ public class SnowflakeParser extends Parser {
     }
 
     @Override
+    protected StatementType detectStatementType(final String simplifiedStatement,
+        final ParserContext context,
+        final PeekingReader reader) {
+        return switch (simplifiedStatement) {
+            case "CREATE ALERT", "CREATE OR REPLACE ALERT", "CREATE OR ALTER ALERT" -> CREATE_ALERT;
+            default -> super.detectStatementType(simplifiedStatement, context, reader);
+        };
+    }
+
+    @Override
     protected void adjustBlockDepth(final ParserContext context,
         final List<Token> tokens,
         final Token keyword,
         final PeekingReader reader) throws IOException {
+        final String keywordText = keyword.getText();
+        if (context.getStatementType() == CREATE_ALERT) {
+            // The top-level THEN ends the alert condition and starts its SQL or scripting action.
+            if ("THEN".equals(keywordText)) {
+                context.setStatementType(StatementType.GENERIC);
+            }
+            return;
+        }
+
         final int lastKeywordIndex = getLastKeywordIndex(tokens);
         final Token previousKeyword = lastKeywordIndex >= 0 ? tokens.get(lastKeywordIndex) : null;
-        final String keywordText = keyword.getText();
         final String previousKeywordText = previousKeyword != null ? previousKeyword.getText()
             .toUpperCase(Locale.ENGLISH) : "";
 
