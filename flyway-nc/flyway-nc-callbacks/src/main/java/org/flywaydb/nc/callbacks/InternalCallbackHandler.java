@@ -22,6 +22,7 @@ package org.flywaydb.nc.callbacks;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.function.Function;
+import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.callback.CallbackEvent;
 import org.flywaydb.core.api.callback.Context;
 import org.flywaydb.core.api.callback.GenericCallback;
@@ -63,7 +64,19 @@ public class InternalCallbackHandler implements CallbackHandler {
         final Configuration configuration,
         final ParsingContext parsingContext,
         final OperationResult operationResult) {
-        final Context context = new SimpleContext(configuration, null, null, operationResult, database);
+        handleEvent(event, new SimpleContext(configuration, null, null, operationResult, database));
+    }
+
+    @Override
+    public void handleErrorEvent(final CallbackEvent<?> event,
+        final NativeConnectorsDatabase database,
+        final Configuration configuration,
+        final ParsingContext parsingContext,
+        final FlywayException exception) {
+        handleEvent(event, new SimpleContext(configuration, null, null, null, database).withException(exception));
+    }
+
+    private void handleEvent(final CallbackEvent<?> event, final Context context) {
         callbacks.stream()
             .filter(x -> x.supportsEventType((Class<? extends CallbackEvent<?>>) event.getClass()))
             .map(x -> (GenericCallback) x)
