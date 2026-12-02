@@ -100,7 +100,8 @@ public interface Callback {
 
 The `event` argument tells you which [`Event`](https://javadoc.io/doc/org.flywaydb/flyway-core/latest/org/flywaydb/core/api/callback/Event.html) 
 (`beforeClean`, `afterMigrate`, ...) is being handled and the `context` argument gives you access to things
-like the database connection and the Flyway configuration.
+like the database connection and the Flyway configuration. For `afterMigrateError`, `context.getException()`
+returns the exception that triggered the event, including its cause if present. It returns `null` for other events.
 
 It is possible for a Java callback to handle multiple events; for example, if you wanted to write a callback to
 fire off a notification to a third party service at the end of a migration, whether successful or not, and didn't 
@@ -124,7 +125,9 @@ public class MyNotifierCallback implements Callback {
     // Send a notification when either event happens.
     @Override
     public void handle(Event event, Context context) {
-        String notification = event.equals(Event.AFTER_MIGRATE) ? "Success" : "Failed";
+        String notification = event.equals(Event.AFTER_MIGRATE_ERROR)
+            ? "Failed: " + context.getException().getMessage()
+            : "Success";
         // ... Notification logic ...
         notificationService.send(notification);
     }

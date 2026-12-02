@@ -114,7 +114,7 @@ public class DbMigrate {
 
             logSummary(count, migrateResult.getTotalMigrationTime(), migrateResult.targetSchemaVersion);
         } catch (FlywayException e) {
-            callbackExecutor.onMigrateOrUndoEvent(Event.AFTER_MIGRATE_ERROR);
+            callbackExecutor.onMigrateOrUndoEvent(Event.AFTER_MIGRATE_ERROR, e);
             throw e;
         }
 

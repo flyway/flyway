@@ -21,6 +21,7 @@ package org.flywaydb.core.internal.callback;
 
 import java.util.Collection;
 import java.util.List;
+import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.callback.CallbackEvent;
 import org.flywaydb.core.api.callback.Error;
@@ -47,6 +48,13 @@ public interface CallbackExecutor<E extends CallbackEvent<E>> {
      * @param event The event to handle.
      */
     void onMigrateOrUndoEvent(E event);
+
+    /**
+     * Executes the callbacks for a failed migration with the exception that triggered the event.
+     */
+    default void onMigrateOrUndoEvent(E event, FlywayException exception) {
+        onMigrateOrUndoEvent(event);
+    }
 
     /**
      * Executes the callbacks for this event on the main connection, then adopts the resulting session state of that

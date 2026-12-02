@@ -21,6 +21,7 @@ package org.flywaydb.core.internal.nc;
 
 import java.util.Collection;
 import java.util.function.Function;
+import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.callback.CallbackEvent;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.output.OperationResult;
@@ -44,4 +45,12 @@ public interface CallbackHandler extends Plugin {
         final Configuration configuration,
         final ParsingContext parsingContext,
         final OperationResult operationResult);
+
+    default void handleErrorEvent(final CallbackEvent<?> event,
+        final NativeConnectorsDatabase database,
+        final Configuration configuration,
+        final ParsingContext parsingContext,
+        final FlywayException exception) {
+        handleEvent(event, database, configuration, parsingContext, null);
+    }
 }

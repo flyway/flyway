@@ -22,9 +22,12 @@ package org.flywaydb.core.internal.callback;
 import java.util.List;
 import java.util.Optional;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.With;
+import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.callback.Context;
 import org.flywaydb.core.api.callback.Error;
@@ -39,6 +42,7 @@ import org.flywaydb.core.internal.reports.ReportDetails;
 
 @CustomLog
 @Getter(onMethod = @__(@Override))
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class SimpleContext implements Context {
     private final Configuration configuration;
     @Getter(AccessLevel.NONE)
@@ -51,6 +55,8 @@ public class SimpleContext implements Context {
     @Getter
     private final NativeConnectorsDatabase ncDatabase;
     private ReportDetails reportDetails;
+    @With
+    private FlywayException exception;
 
     public SimpleContext(final Configuration configuration, final ReportDetails reportDetails) {
         this.configuration = configuration;

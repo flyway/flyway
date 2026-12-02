@@ -20,6 +20,7 @@
 package org.flywaydb.core.api.callback;
 
 import java.sql.Connection;
+import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.output.OperationResult;
@@ -58,6 +59,13 @@ public interface Context {
      * events.
      */
     OperationResult getOperationResult();
+
+    /**
+     * @return The exception that triggered {@link Event#AFTER_MIGRATE_ERROR}, or {@code null} for other events.
+     */
+    default FlywayException getException() {
+        return null;
+    }
 
     /**
      * @return The report generated. Only relevant for the AFTER_REPORT_GENERATED event. Default: {@code null}

@@ -84,14 +84,19 @@ public class DefaultCallbackExecutor<E extends CallbackEvent<E>> implements Call
 
     @Override
     public Collection<String> onEvent(final E event) {
-        return execute(event, database.getMainConnection());
+        return execute(event, database.getMainConnection(), null);
     }
 
     @Override
     public void onMigrateOrUndoEvent(final E event) {
-        final Context context = new SimpleContext(configuration, null, migrationInfo, null);
+        onMigrateOrUndoEvent(event, null);
+    }
+
+    @Override
+    public void onMigrateOrUndoEvent(final E event, final FlywayException exception) {
+        final Context context = new SimpleContext(configuration, null, migrationInfo, null).withException(exception);
         if (callbacks.stream().anyMatch(callback -> callback.supports(event, context))) {
-            execute(event, database.getEventConnection());
+            execute(event, database.getEventConnection(), exception);
             database.disposeEventConnection();
         }
     }
@@ -110,7 +115,7 @@ public class DefaultCallbackExecutor<E extends CallbackEvent<E>> implements Call
     }
 
     private void executeAndAdoptState(final E event, final Connection connection) {
-        if (!execute(event, connection).isEmpty()) {
+        if (!execute(event, connection, null).isEmpty()) {
             connection.updateOriginalState();
         }
     }
@@ -164,8 +169,9 @@ public class DefaultCallbackExecutor<E extends CallbackEvent<E>> implements Call
         }
     }
 
-    private Collection<String> execute(final E event, final Connection connection) {
-        final Context context = new SimpleContext(configuration, connection, null, null, database);
+    private Collection<String> execute(final E event, final Connection connection, final FlywayException exception) {
+        final Context context = new SimpleContext(configuration, connection, null, null, database)
+            .withException(exception);
 
         final Collection<GenericCallback<E>> callbacksToExecute = callbacks.stream()
             .filter(x -> x.supports(event, context))

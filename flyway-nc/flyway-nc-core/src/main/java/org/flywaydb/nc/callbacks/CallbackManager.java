@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 import lombok.CustomLog;
+import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.callback.CallbackEvent;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.output.OperationResult;
@@ -61,5 +62,13 @@ public class CallbackManager {
         final ParsingContext parsingContext,
         final OperationResult operationResult) {
         callbackHandlers.forEach(x -> x.handleEvent(event, database, configuration, parsingContext, operationResult));
+    }
+
+    public void handleErrorEvent(final CallbackEvent<?> event,
+        final NativeConnectorsDatabase database,
+        final Configuration configuration,
+        final ParsingContext parsingContext,
+        final FlywayException exception) {
+        callbackHandlers.forEach(x -> x.handleErrorEvent(event, database, configuration, parsingContext, exception));
     }
 }

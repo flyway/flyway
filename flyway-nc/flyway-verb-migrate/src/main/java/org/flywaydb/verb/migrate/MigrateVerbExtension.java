@@ -227,10 +227,11 @@ public class MigrateVerbExtension implements VerbExtension {
                     progress);
             }
         } catch (FlywayException e) {
-            callbackManager.handleEvent(Event.AFTER_MIGRATE_ERROR,
+            callbackManager.handleErrorEvent(Event.AFTER_MIGRATE_ERROR,
                 database,
                 configuration,
-                context.getParsingContext());
+                context.getParsingContext(),
+                e);
             throw e;
         }
 
