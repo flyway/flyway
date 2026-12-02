@@ -126,12 +126,12 @@ public class DbRepair {
     public RepairResult repair() {
         callbackExecutor.onEvent(Event.BEFORE_REPAIR);
 
-        CompletedRepairActions repairActions;
         try {
             final StopWatch stopWatch = new StopWatch();
             stopWatch.start();
 
-            repairActions = ExecutionTemplateFactory.createExecutionTemplate(connection.getJdbcConnection(), database)
+            final CompletedRepairActions repairActions = ExecutionTemplateFactory
+                .createExecutionTemplate(connection.getJdbcConnection(), database)
                 .execute(new Callable<CompletedRepairActions>() {
                     public CompletedRepairActions call() {
                         final CompletedRepairActions completedActions = new CompletedRepairActions();
@@ -154,12 +154,12 @@ public class DbRepair {
 
             stopWatch.stop();
 
-            progress.log("Successfully repaired schema history table " + schemaHistory);
-            LOG.info("Successfully repaired schema history table "
-                + schemaHistory
-                + " (execution time "
-                + TimeFormat.format(stopWatch.getTotalTimeMillis())
-                + ").");
+            repairResult.setRepairActions(repairActions);
+            final String message = repairResult.repairActions.isEmpty()
+                ? "No repair needed for schema history table " + schemaHistory
+                : "Successfully repaired schema history table " + schemaHistory;
+            progress.log(message);
+            LOG.info(message + " (execution time " + TimeFormat.format(stopWatch.getTotalTimeMillis()) + ").");
             if (repairActions.deletedMissingMigrations) {
                 LOG.info(
                     "Please ensure the previous contents of the deleted migrations are removed from the database, or moved into an existing migration.");
@@ -174,7 +174,6 @@ public class DbRepair {
 
         callbackExecutor.onEvent(Event.AFTER_REPAIR);
 
-        repairResult.setRepairActions(repairActions);
         return repairResult;
     }
 
