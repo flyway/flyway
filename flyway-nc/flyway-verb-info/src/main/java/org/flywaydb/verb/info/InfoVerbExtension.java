@@ -82,9 +82,13 @@ public class InfoVerbExtension implements VerbExtension {
 
     @Override
     public OperationResult executeVerb(final Configuration configuration) {
+        try (final PreparationContext context = new PreparationContext()) {
+            context.initialize(configuration, true);
+            return executeInfo(configuration, context);
+        }
+    }
 
-        final PreparationContext context = PreparationContext.get(configuration, false);
-
+    private OperationResult executeInfo(final Configuration configuration, final PreparationContext context) {
         final NativeConnectorsDatabase<?> database = context.getDatabase();
         final CallbackManager callbackManager = new CallbackManager(configuration,
             context.getCallbackResources(),

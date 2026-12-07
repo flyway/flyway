@@ -48,7 +48,7 @@ import org.flywaydb.nc.utils.VerbUtils;
 
 @CustomLog
 @Getter
-public final class PreparationContext implements Plugin {
+public final class PreparationContext implements Plugin, AutoCloseable {
 
     private NativeConnectorsDatabase database;
 
@@ -66,9 +66,15 @@ public final class PreparationContext implements Plugin {
 
     private String cacheString;
 
+    private CompletableFuture<Void> databaseTelemetry = CompletableFuture.completedFuture(null);
+
     public void initialize(final Configuration configuration) {
+        initialize(configuration, false);
+    }
+
+    public void initialize(final Configuration configuration, final boolean isolated) {
         try {
-            database = VerbUtils.getNativeConnectorsDatabase(configuration);
+            database = VerbUtils.getNativeConnectorsDatabase(configuration, isolated);
 
             parsingContext = new ParsingContext();
             parsingContext.populate(database, configuration);
@@ -105,8 +111,10 @@ public final class PreparationContext implements Plugin {
 
             schemaHistoryModel = (SchemaHistoryModel) getFromFuture(schemaHistoryModelFuture);
 
-            CompletableFuture.runAsync(() -> logNativeConnectorsDataTelemetry(getTelemetryManager(configuration),
-                database.getDatabaseMetaData()));
+            final NativeConnectorsDatabase<?> initializedDatabase = database;
+            databaseTelemetry = CompletableFuture.runAsync(() -> logNativeConnectorsDataTelemetry(
+                getTelemetryManager(configuration), initializedDatabase.getDatabaseMetaData()))
+                .exceptionally(error -> null);
 
             cacheString = getCacheString(configuration);
 
@@ -117,6 +125,14 @@ public final class PreparationContext implements Plugin {
             isInitialized = true;
         } catch (final SQLException sqlException) {
             throw new FlywayException(sqlException);
+        }
+    }
+
+    @Override
+    public void close() {
+        if (database != null) {
+            databaseTelemetry.join();
+            database.close();
         }
     }
 
