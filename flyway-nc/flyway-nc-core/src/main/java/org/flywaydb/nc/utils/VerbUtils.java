@@ -76,18 +76,39 @@ public class VerbUtils {
 
     public static NativeConnectorsDatabase getNativeConnectorsDatabase(final Configuration configuration)
         throws SQLException {
-        final NativeConnectorsDatabase database = resolveAndVerifyNativeConnectorsDatabasePlugin(configuration).orElseThrow(
-            () -> new FlywayException("No Native Connectors database plugin found for the designated database"));
+        return getNativeConnectorsDatabase(configuration, false);
+    }
 
-        database.initialize(getResolvedEnvironment(configuration, null), configuration);
-        final String environment = configuration.getCurrentEnvironmentName();
-        if (!Objects.equals(environment, loggedEnvironment)) {
-            LOG.info("Environment: " + ConfigUtils.describeCurrentEnvironment(configuration));
-            LOG.info("Database: " + database.redactUrl(configuration.getUrl()) + " (" + database.getDatabaseMetaData()
-                .productName() + ")");
-            loggedEnvironment = environment;
+    public static NativeConnectorsDatabase getNativeConnectorsDatabase(final Configuration configuration,
+        final boolean isolated) throws SQLException {
+        final NativeConnectorsDatabase plugin = resolveAndVerifyNativeConnectorsDatabasePlugin(configuration).orElseThrow(
+            () -> new FlywayException("No Native Connectors database plugin found for the designated database"));
+        final NativeConnectorsDatabase database = isolated
+            ? configuration.getPluginRegister().newInstanceOf(plugin.getClass())
+            : plugin;
+
+        try {
+            database.initialize(getResolvedEnvironment(configuration, null), configuration);
+            final String environment = configuration.getCurrentEnvironmentName();
+            if (!Objects.equals(environment, loggedEnvironment)) {
+                LOG.info("Environment: " + ConfigUtils.describeCurrentEnvironment(configuration));
+                LOG.info("Database: " + database.redactUrl(configuration.getUrl()) + " (" + database.getDatabaseMetaData()
+                    .productName() + ")");
+                loggedEnvironment = environment;
+            }
+            return database;
+        } catch (final RuntimeException | Error e) {
+            if (isolated) {
+                try {
+                    database.close();
+                } catch (final RuntimeException | Error closeFailure) {
+                    if (e != closeFailure) {
+                        e.addSuppressed(closeFailure);
+                    }
+                }
+            }
+            throw e;
         }
-        return database;
     }
 
     public static MigrationInfo[] getMigrations(final SchemaHistoryModel schemaHistoryModel,
