@@ -118,6 +118,15 @@ public class PluginRegister {
             .collect(Collectors.toList());
     }
 
+    public <T extends Plugin> T newInstanceOf(final Class<T> clazz) {
+        return getMatchingProviders(clazz).stream()
+            .filter(provider -> provider.type().equals(clazz))
+            .map(ServiceLoader.Provider::get)
+            .map(clazz::cast)
+            .findFirst()
+            .orElseThrow();
+    }
+
     public <T extends Plugin> List<T> getLicensedInstancesOf(final Class<T> clazz, final Configuration configuration) {
         return (List<T>) getMatchingProviders(clazz).stream()
             .map(this::instantiate)
