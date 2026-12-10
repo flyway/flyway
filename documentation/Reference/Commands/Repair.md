@@ -13,6 +13,8 @@ This will perform the following actions:
 - Mark all missing migrations as **deleted**
   - As a result, `repair` must be given the same [`locations`](<Configuration/Flyway Namespace/Flyway Locations Setting>) as `migrate`!
 
+If none of these actions are needed, Flyway reports that the schema history table needs no repair.
+
 For more information, see [Flyway Schema History Table](https://documentation.red-gate.com/display/FD/Flyway+schema+history+table).
 
 ## Usage examples

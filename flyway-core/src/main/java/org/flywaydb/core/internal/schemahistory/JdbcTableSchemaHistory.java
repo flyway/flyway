@@ -324,9 +324,7 @@ class JdbcTableSchemaHistory extends SchemaHistory {
     public boolean removeFailedMigrations(final RepairResult repairResult,
         final MigrationPattern[] migrationPatternFilter) {
         if (!exists()) {
-            LOG.info("Repair of failed migration in Schema History table "
-                + table
-                + " not necessary as table doesn't exist.");
+            LOG.info("Schema history table " + table + " does not exist.");
             return false;
         }
 
@@ -334,9 +332,7 @@ class JdbcTableSchemaHistory extends SchemaHistory {
             migrationPatternFilter).stream().filter(fam -> !fam.isSuccess()).toList();
 
         if (failedAppliedMigrations.isEmpty()) {
-            LOG.info("Repair of failed migration in Schema History table "
-                + table
-                + " not necessary. No failed migration detected.");
+            LOG.debug("No failed migrations found in schema history table " + table);
             return false;
         }
 
