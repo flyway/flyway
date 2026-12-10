@@ -675,9 +675,29 @@ public interface Configuration {
      *
      * @param environmentGroup The name of the environment group.
      * @return The names of the environments in the group, sorted by name. Empty if the group has no environments.
-     * @throws org.flywaydb.core.api.FlywayException if the environment group is not defined.
+     * @throws org.flywaydb.core.api.FlywayException if the environment group is not defined, or if any environment
+     *                                               is tagged with an environment group that is not defined.
      */
     List<String> getEnvironmentNamesInGroup(String environmentGroup);
+
+    /**
+     * Get the name of the current environment group
+     * <p>
+     * This is an experimental API. Its signature and behaviour may change in a future release, so do not rely on it.
+     *
+     * @return The name of the current environment group, or null if none is set.
+     * @throws org.flywaydb.core.api.FlywayException if the environment group is not defined.
+     */
+    String getCurrentEnvironmentGroupName();
+
+    /**
+     * Get the location of the aggregation bucket
+     * <p>
+     * This is an experimental API. Its signature and behaviour may change in a future release, so do not rely on it.
+     *
+     * @return The aggregation bucket location as configured, or {@code aggregation} if none is set.
+     */
+    String getAggregationBucket();
 
     ProgressLogger createProgress(String operationName);
 

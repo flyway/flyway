@@ -7,7 +7,7 @@ import argparse
 import docker_utils
 from docker_utils import Tag
 from constants import VARIANTS, REDGATE_OVERLAY, FINAL_LAYERS
-from cli_utils import bool_arg
+from cli_utils import add_image_args
 
 
 def _pre_build_commands(use_buildx: bool, clean_buildx: bool) -> list[str]:
@@ -93,9 +93,7 @@ def _compute_plan(edition: str, version: str, test_mode: bool, clean_buildx: boo
 
 def _parse_args(argv: List[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build Flyway / Redgate Docker images.")
-    parser.add_argument("edition", choices=["flyway", "redgate"], help="Which edition to build images for.")
-    parser.add_argument("version", help="Flyway version (e.g. 10.20.0)")
-    parser.add_argument("test_mode", type=bool_arg, help="If true, only build base variant single-arch for quick testing.")
+    add_image_args(parser, "Only build the base variant, single-arch, for quick testing.")
     parser.add_argument("--dry-run", "-n", action="store_true", dest="dry_run", help="Print the planned docker commands without executing them.")
     parser.add_argument('--clean-buildx', action='store_true', default=False, help='Remove multi_arch_builder before building (default: False)')
     parser.add_argument('--verbose', action='store_true', help='Always print command output, even if successful.')
@@ -139,5 +137,4 @@ def main(argv: List[str]):
             os.unlink(tmpfile.name)
 
 if __name__ == "__main__":
-    # Pass sys.argv[1:] to retain ability for external tooling to supply positional args
     main(sys.argv[1:])

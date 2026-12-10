@@ -209,6 +209,7 @@ public class ModernConfigurationManager implements ConfigurationManager {
         warnForCaseInsensitiveDuplicateEnvironments(config);
         warnForCaseInsensitiveDuplicateEnvironmentGroups(config);
         warnForUnknownEnvironmentGroupParameters(config.getEnvironmentGroups());
+        ConfigUtils.validateEnvironmentAndEnvironmentGroupExclusive(config);
 
         ConfigUtils.dumpConfigurationModel(config, "Using configuration:", sources);
         final ClassicConfiguration cfg = new ClassicConfiguration(config);
@@ -244,6 +245,7 @@ public class ModernConfigurationManager implements ConfigurationManager {
         final Map<String, String> beforeToml = snapshot(config);
         config = config.merge(TomlUtils.loadConfigurationFiles(tomlFiles));
         diffAndTag(sources, beforeToml, config, Source.TOML);
+        ConfigUtils.validateEnvironmentAndEnvironmentGroupExclusive(config);
 
         // Override properties which are not supported in MCP server tool configuration
         config.getFlyway().setOutputProgress(false);

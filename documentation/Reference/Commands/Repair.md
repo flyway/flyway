@@ -42,6 +42,7 @@ Universal commandline parameters are listed [here](<Command-line Parameters>).
 All relevant configuration settings are listed [here](<Configuration/Flyway Namespace>). The settings from these sections can be set as parameters on the `repair` command:
 * General settings
 * Flyway schema history settings
+* Flyway Insights integration settings
 * Validation settings
 * Settings in database-specific namespaces
 * Settings in secrets management namespaces

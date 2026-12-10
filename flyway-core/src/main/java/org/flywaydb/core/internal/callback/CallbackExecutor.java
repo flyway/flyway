@@ -48,6 +48,8 @@ public interface CallbackExecutor<E extends CallbackEvent<E>> {
      */
     void onMigrateOrUndoEvent(E event);
 
+    void onMigrateOrUndoEvent(E event, OperationResult operationResult);
+
     /**
      * Executes the callbacks for this event on the main connection, then adopts the resulting session state of that
      * connection as the state to restore to.

@@ -29,6 +29,7 @@ import org.flywaydb.core.TelemetrySpan;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.extensibility.CommandExtension;
+import org.flywaydb.core.extensibility.EnvironmentGroupBehavior;
 import org.flywaydb.core.extensibility.EventTelemetryModel;
 import org.flywaydb.core.extensibility.LicenseGuard;
 import org.flywaydb.core.extensibility.VersionReportable;
@@ -60,8 +61,8 @@ public class VersionCommandExtension implements CommandExtension<VersionResult> 
     }
 
     @Override
-    public boolean requiresFlywayInstance() {
-        return false;
+    public EnvironmentGroupBehavior getEnvironmentGroupBehavior() {
+        return EnvironmentGroupBehavior.ONCE_WITHOUT_ENVIRONMENT;
     }
 
     @Override

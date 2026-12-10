@@ -1380,8 +1380,26 @@ public class ClassicConfiguration implements Configuration {
         }
     }
 
+    public void setEnvironmentGroup(final String environmentGroup) {
+        if (!StringUtils.hasText(environmentGroup)) {
+            getModernFlyway().setEnvironmentGroup(null);
+            return;
+        }
+        validateEnvironmentGroupExists(environmentGroup);
+        getModernFlyway().setEnvironmentGroup(environmentGroup);
+    }
+
     public void setProvisionMode(final ProvisionerMode provisionerMode) {
         getModernFlyway().setProvisionMode(provisionerMode.getValue());
+    }
+
+    @Override
+    public String getAggregationBucket() {
+        return getModernFlyway().getAggregationBucket();
+    }
+
+    public void setAggregationBucket(final String aggregationBucket) {
+        getModernFlyway().setAggregationBucket(aggregationBucket);
     }
 
     // Backwards compatible alias for provisionMode
@@ -1986,14 +2004,8 @@ public class ClassicConfiguration implements Configuration {
     }
 
     public List<String> getEnvironmentNamesInGroup(final String environmentGroup) {
-        if (!modernConfig.getEnvironmentGroups().containsKey(environmentGroup)) {
-            final Optional<String> suggestion = findCaseInsensitiveMatch(modernConfig.getEnvironmentGroups().keySet(),
-                environmentGroup);
-            throw new FlywayException("Environment group '"
-                + environmentGroup
-                + "' not found. Check that this environment group exists in your configuration."
-                + suggestion.map(s -> " Did you mean '" + s + "'?").orElse(""));
-        }
+        validateEnvironmentGroupExists(environmentGroup);
+        validateEnvironmentGroupTags();
 
         return modernConfig.getEnvironments()
             .entrySet()
@@ -2003,6 +2015,44 @@ public class ClassicConfiguration implements Configuration {
             .map(Map.Entry::getKey)
             .sorted()
             .toList();
+    }
+
+    private void validateEnvironmentGroupTags() {
+        final Collection<String> definedGroups = modernConfig.getEnvironmentGroups().keySet();
+        final List<String> undefinedTags = modernConfig.getEnvironments()
+            .entrySet()
+            .stream()
+            .filter(entry -> entry.getValue().getEnvironmentGroups() != null)
+            .sorted(Map.Entry.comparingByKey())
+            .flatMap(entry -> entry.getValue()
+                .getEnvironmentGroups()
+                .stream()
+                .filter(tag -> !definedGroups.contains(tag))
+                .map(tag -> "environment '"
+                    + entry.getKey()
+                    + "' is tagged with '"
+                    + tag
+                    + "'"
+                    + findCaseInsensitiveMatch(definedGroups, tag).map(s -> " (did you mean '" + s + "'?)")
+                    .orElse("")))
+            .toList();
+
+        if (!undefinedTags.isEmpty()) {
+            throw new FlywayException("Environment groups not found:\n"
+                + String.join("\n", undefinedTags)
+                + "\nCheck that these environment groups exist in your configuration.");
+        }
+    }
+
+    private void validateEnvironmentGroupExists(final String environmentGroup) {
+        if (!modernConfig.getEnvironmentGroups().containsKey(environmentGroup)) {
+            final Optional<String> suggestion = findCaseInsensitiveMatch(modernConfig.getEnvironmentGroups().keySet(),
+                environmentGroup);
+            throw new FlywayException("Environment group '"
+                + environmentGroup
+                + "' not found. Check that this environment group exists in your configuration."
+                + suggestion.map(s -> " Did you mean '" + s + "'?").orElse(""));
+        }
     }
 
     public String getCurrentEnvironmentName() {
@@ -2020,6 +2070,15 @@ public class ClassicConfiguration implements Configuration {
         }
 
         return envName;
+    }
+
+    public String getCurrentEnvironmentGroupName() {
+        final String environmentGroup = getModernFlyway().getEnvironmentGroup();
+        if (!StringUtils.hasText(environmentGroup)) {
+            return null;
+        }
+        validateEnvironmentGroupExists(environmentGroup);
+        return environmentGroup;
     }
 
     private static Optional<String> findCaseInsensitiveMatch(final Collection<String> names, final String name) {

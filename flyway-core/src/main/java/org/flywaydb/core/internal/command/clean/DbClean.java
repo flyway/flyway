@@ -19,9 +19,6 @@
  */
 package org.flywaydb.core.internal.command.clean;
 
-import static org.flywaydb.core.internal.util.CommandExtensionUtils.runCommandExtension;
-
-import java.util.ArrayList;
 import lombok.CustomLog;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.callback.Event;
@@ -29,12 +26,10 @@ import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.output.CleanResult;
 import org.flywaydb.core.api.output.CommandResultFactory;
 import org.flywaydb.core.internal.callback.CallbackExecutor;
-import org.flywaydb.core.internal.command.clean.CleanModel.Mode;
 import org.flywaydb.core.internal.database.base.Connection;
 import org.flywaydb.core.internal.database.base.Database;
 import org.flywaydb.core.internal.database.base.Schema;
 import org.flywaydb.core.internal.schemahistory.SchemaHistory;
-import org.flywaydb.core.internal.util.StringUtils;
 
 @CustomLog
 public class DbClean {
@@ -70,38 +65,15 @@ public class DbClean {
         callbackExecutor.onEvent(Event.BEFORE_CLEAN);
 
         CleanModel cleanModel = database.supportsCleanMode() ? database.getCleanModel(configuration) : CleanModel.defaultModel();
-        final String command = toCommand(cleanModel.getMode());
-        CleanResult cleanResult;
-
-        if ("clean".equals(command)) {
-            cleanResult = CommandResultFactory.createCleanResult(database.getCatalog());
-            new CleanExecutor(connection, database, schemaHistory, callbackExecutor).clean(defaultSchema,
-                schemas,
-                cleanResult);
-        } else {
-            cleanResult = (CleanResult) runCommandExtension(configuration, command, new ArrayList<>());
-        }
+        final CleanResult cleanResult = CommandResultFactory.createCleanResult(database.getCatalog());
+        new CleanExecutor(connection, database, schemaHistory, callbackExecutor, cleanModel).clean(defaultSchema,
+            schemas,
+            cleanResult);
 
         callbackExecutor.onEvent(Event.AFTER_CLEAN);
 
         schemaHistory.clearCache();
 
         return cleanResult;
-    }
-
-    public static String toCommand(final String mode) {
-        if (!StringUtils.hasText(mode)) {
-            return "clean";
-        }
-
-        try {
-            return switch (Mode.valueOf(mode.toUpperCase())) {
-                case SCHEMA -> "clean-schemas";
-                case ALL -> "clean-all";
-                default -> "clean";
-            };
-        } catch (IllegalArgumentException e) {
-            return mode;
-        }
     }
 }

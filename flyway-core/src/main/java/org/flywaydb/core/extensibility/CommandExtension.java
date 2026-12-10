@@ -44,10 +44,10 @@ public interface CommandExtension<T extends OperationResult> extends PluginMetad
     }
 
     /**
-     * @return Whether this extension requires a Flyway instance to run
+     * @return How this command runs, including when an environment group is set
      */
-    default boolean requiresFlywayInstance() {
-        return true;
+    default EnvironmentGroupBehavior getEnvironmentGroupBehavior() {
+        return EnvironmentGroupBehavior.REJECT;
     }
 
     /**

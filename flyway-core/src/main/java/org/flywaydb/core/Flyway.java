@@ -23,42 +23,31 @@ import static org.flywaydb.core.internal.nc.NativeConnectorsModeUtils.canUseNati
 import static org.flywaydb.core.internal.nc.NativeConnectorsModeUtils.findVerbExtension;
 import static org.flywaydb.core.internal.util.TelemetryUtils.getTelemetryManager;
 
-import java.util.Collection;
 import lombok.CustomLog;
 import lombok.Setter;
 import lombok.SneakyThrows;
-import org.flywaydb.core.api.CoreErrorCode;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationInfoService;
 import org.flywaydb.core.api.callback.Callback;
-import org.flywaydb.core.api.callback.Event;
 import org.flywaydb.core.api.configuration.ClassicConfiguration;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.flywaydb.core.api.exception.FlywayValidateException;
 import org.flywaydb.core.api.logging.LogFactory;
 import org.flywaydb.core.api.output.*;
-import org.flywaydb.core.api.pattern.ValidatePattern;
 import org.flywaydb.core.extensibility.ConfigurationExtension;
 import org.flywaydb.core.extensibility.EventTelemetryModel;
 import org.flywaydb.core.extensibility.LicenseGuard;
 import org.flywaydb.core.extensibility.Tier;
-import org.flywaydb.core.internal.Topic;
-import org.flywaydb.core.internal.callback.CallbackExecutor;
+import org.flywaydb.core.extensibility.VerbExtension;
 import org.flywaydb.core.internal.command.*;
-import org.flywaydb.core.internal.command.clean.DbClean;
-import org.flywaydb.core.internal.database.base.Database;
-import org.flywaydb.core.internal.database.base.Schema;
-import org.flywaydb.core.internal.resolver.CompositeMigrationResolver;
-import org.flywaydb.core.internal.schemahistory.SchemaHistory;
+import org.flywaydb.core.internal.command.clean.CleanCommandExtension;
 import org.flywaydb.core.internal.util.CommandExtensionUtils;
 import org.flywaydb.core.internal.util.FlywayDbWebsiteLinks;
-import org.flywaydb.core.internal.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * This is the centre point of Flyway, and for most users, the only class they will ever have to deal with.
@@ -160,91 +149,15 @@ public class Flyway {
     public MigrateResult migrate() throws FlywayException {
         final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
         try (final MigrateTelemetryModel telemetryModel = new MigrateTelemetryModel(flywayTelemetryManager)) {
-            if (canUseNativeConnectors(configuration)) {
-                final var verb = findVerbExtension(configuration, "migrate");
-                if (verb.isPresent()) {
-                    LOG.debug("Native Connectors for migrate is set and a verb is present");
-                    final var result = (MigrateResult) verb.get().executeVerb(configuration);
-                    telemetryModel.setFromMigrateResult(result);
-                    return result;
-                } else {
-                    LOG.warn("Native Connectors for migrate is set but no verb is present");
-                }
+            final Optional<VerbExtension> verb = findNativeConnectorsVerb("migrate");
+            if (verb.isPresent()) {
+                final var result = (MigrateResult) verb.get().executeVerb(configuration);
+                telemetryModel.setFromMigrateResult(result);
+                return result;
             }
 
             try {
-                return flywayExecutor.execute((migrationResolver, schemaHistory, database, defaultSchema, schemas, callbackExecutor, statementInterceptor) -> {
-                    if (configuration.isValidateOnMigrate()) {
-                        final Collection<ValidatePattern> ignorePatterns = new ArrayList<>(Arrays.asList(configuration.getIgnoreMigrationPatterns()));
-                        ignorePatterns.add(ValidatePattern.fromPattern("*:pending"));
-                        final ValidateResult validateResult = doValidate(database,
-                            migrationResolver,
-                            schemaHistory,
-                            defaultSchema,
-                            schemas,
-                            callbackExecutor,
-                            ignorePatterns.toArray(ValidatePattern[]::new));
-                        if (!validateResult.validationSuccessful) {
-                            throw new FlywayValidateException(validateResult.errorDetails,
-                                validateResult.getAllErrorMessages());
-                        }
-                    }
-
-                    if (configuration.isCreateSchemas()) {
-                        new DbSchemas(database, schemas, schemaHistory, callbackExecutor).create(false);
-                    } else if (!defaultSchema.exists()) {
-                        LOG.warn("The configuration option 'createSchemas' is false.\n"
-                            + "However, the schema history table still needs a schema to reside in.\n"
-                            + "You must manually create a schema for the schema history table to reside in.\n"
-                            + "See "
-                            + FlywayDbWebsiteLinks.MIGRATIONS);
-                    }
-
-                    if (!schemaHistory.exists()) {
-                        final Collection<Schema> nonEmptySchemas = new ArrayList<>();
-                        for (final Schema schema : schemas) {
-                            if (schema.exists() && !schema.empty()) {
-                                nonEmptySchemas.add(schema);
-                            }
-                        }
-
-                        if (nonEmptySchemas.isEmpty() && configuration.isBaselineOnMigrate()) {
-                            LOG.info(
-                                "All configured schemas are empty; a baseline marker will not be added to Flyway's schema history table. "
-                                    + "A baseline or migration script with a lower version than the baseline version may execute if available. Check the Schemas parameter if this is not intended. See "
-                                    + FlywayDbWebsiteLinks.getRedirectLinkFromTopic(Topic.BASELINE_ON_MIGRATE)
-                                    + " for more info");
-                        }
-
-                        if (!nonEmptySchemas.isEmpty() && !configuration.isSkipExecutingMigrations()) {
-                            if (configuration.isBaselineOnMigrate()) {
-                                doBaseline(schemaHistory, callbackExecutor, database);
-                            } else {
-                                // Second check for MySQL which is sometimes flaky otherwise
-                                if (!schemaHistory.exists()) {
-                                    throw new FlywayException("Found non-empty schema(s) "
-                                        + StringUtils.collectionToCommaDelimitedString(nonEmptySchemas)
-                                        + " but no schema history table. Use baseline()"
-                                        + " or set baselineOnMigrate to true to initialize the schema history table.",
-                                        CoreErrorCode.NON_EMPTY_SCHEMA_WITHOUT_SCHEMA_HISTORY_TABLE);
-                                }
-                            }
-                        }
-
-                        schemaHistory.create(false);
-                    }
-
-                    final MigrateResult result = new DbMigrate(database,
-                        schemaHistory,
-                        defaultSchema,
-                        migrationResolver,
-                        configuration,
-                        callbackExecutor).migrate();
-                    telemetryModel.setFromMigrateResult(result);
-                    callbackExecutor.onOperationFinishEvent(Event.AFTER_MIGRATE_OPERATION_FINISH, result);
-
-                    return result;
-                }, true, flywayTelemetryManager);
+                return new MigrateCommandExtension(flywayExecutor, telemetryModel).handle(configuration, Collections.emptyList());
             } catch (final Exception e) {
                 telemetryModel.setException(e);
                 throw e;
@@ -261,29 +174,11 @@ public class Flyway {
      * @throws FlywayException when the info retrieval failed.
      */
     public MigrationInfoService info() {
-        if (canUseNativeConnectors(configuration)) {
-            final var verb = findVerbExtension(configuration, "info");
-            if (verb.isPresent()) {
-                LOG.debug("Native Connectors for info is set and a verb is present");
-                return (MigrationInfoService) verb.get().executeVerb(configuration);
-            } else {
-                LOG.warn("Native Connectors for info is set but no verb is present");
-            }
+        final Optional<VerbExtension> verb = findNativeConnectorsVerb("info");
+        if (verb.isPresent()) {
+            return (MigrationInfoService) verb.get().executeVerb(configuration);
         }
-        final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
-        return flywayExecutor.execute((migrationResolver, schemaHistory, database, defaultSchema, schemas, callbackExecutor, statementInterceptor) -> {
-            final MigrationInfoService migrationInfoService = new DbInfo(migrationResolver,
-                schemaHistory,
-                configuration,
-                database,
-                callbackExecutor,
-                schemas).info();
-
-            callbackExecutor.onOperationFinishEvent(Event.AFTER_INFO_OPERATION_FINISH,
-                migrationInfoService.getInfoResult());
-
-            return migrationInfoService;
-        }, true, flywayTelemetryManager);
+        return new InfoCommandExtension(flywayExecutor).handle(configuration, Collections.emptyList());
     }
 
     /**
@@ -298,28 +193,13 @@ public class Flyway {
     public CleanResult clean() {
         final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
         try (final EventTelemetryModel telemetryModel = new EventTelemetryModel("clean", flywayTelemetryManager)) {
-            if (canUseNativeConnectors(configuration)) {
-                final var verb = findVerbExtension(configuration, "clean");
-                if (verb.isPresent()) {
-                    LOG.debug("Native Connectors for clean is set and a verb is present");
-                    return (CleanResult) verb.get().executeVerb(configuration);
-                } else {
-                    LOG.warn("Native Connectors for clean is set but no verb is present");
-                }
+            final Optional<VerbExtension> verb = findNativeConnectorsVerb("clean");
+            if (verb.isPresent()) {
+                return (CleanResult) verb.get().executeVerb(configuration);
             }
 
             try {
-                return flywayExecutor.execute((migrationResolver, schemaHistory, database, defaultSchema, schemas, callbackExecutor, statementInterceptor) -> {
-                    final CleanResult cleanResult = doClean(database,
-                        schemaHistory,
-                        defaultSchema,
-                        schemas,
-                        callbackExecutor);
-
-                    callbackExecutor.onOperationFinishEvent(Event.AFTER_CLEAN_OPERATION_FINISH, cleanResult);
-
-                    return cleanResult;
-                }, false, flywayTelemetryManager);
+                return new CleanCommandExtension(flywayExecutor).handle(configuration, Collections.emptyList());
             } catch (final Exception e) {
                 telemetryModel.setException(e);
                 throw e;
@@ -363,29 +243,11 @@ public class Flyway {
      * @throws FlywayException when something went wrong during validation.
      */
     public ValidateResult validateWithResult() throws FlywayException {
-        if (canUseNativeConnectors(configuration)) {
-            final var verb = findVerbExtension(configuration, "validate");
-            if (verb.isPresent()) {
-                LOG.debug("Native Connectors for validate is set and a verb is present");
-                return (ValidateResult) verb.get().executeVerb(configuration);
-            } else {
-                LOG.warn("Native Connectors for validate is set but no verb is present");
-            }
+        final Optional<VerbExtension> verb = findNativeConnectorsVerb("validate");
+        if (verb.isPresent()) {
+            return (ValidateResult) verb.get().executeVerb(configuration);
         }
-        final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
-        return flywayExecutor.execute((migrationResolver, schemaHistory, database, defaultSchema, schemas, callbackExecutor, statementInterceptor) -> {
-            final ValidateResult validateResult = doValidate(database,
-                migrationResolver,
-                schemaHistory,
-                defaultSchema,
-                schemas,
-                callbackExecutor,
-                configuration.getIgnoreMigrationPatterns());
-
-            callbackExecutor.onOperationFinishEvent(Event.AFTER_VALIDATE_OPERATION_FINISH, validateResult);
-
-            return validateResult;
-        }, true, flywayTelemetryManager);
+        return new ValidateCommandExtension(flywayExecutor).handle(configuration, Collections.emptyList());
     }
 
     /**
@@ -400,34 +262,13 @@ public class Flyway {
     public BaselineResult baseline() throws FlywayException {
         final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
         try (final EventTelemetryModel telemetryModel = new EventTelemetryModel("baseline", flywayTelemetryManager)) {
-            if (canUseNativeConnectors(configuration)) {
-                final var verb = findVerbExtension(configuration, "baseline");
-                if (verb.isPresent()) {
-                    LOG.debug("Native Connectors for baseline is set and a verb is present");
-                    return (BaselineResult) verb.get().executeVerb(configuration);
-                } else {
-                    LOG.warn("Native Connectors for baseline is set but no verb is present");
-                }
+            final Optional<VerbExtension> verb = findNativeConnectorsVerb("baseline");
+            if (verb.isPresent()) {
+                return (BaselineResult) verb.get().executeVerb(configuration);
             }
 
             try {
-                return flywayExecutor.execute((migrationResolver, schemaHistory, database, defaultSchema, schemas, callbackExecutor, statementInterceptor) -> {
-                    if (configuration.isCreateSchemas()) {
-                        new DbSchemas(database, schemas, schemaHistory, callbackExecutor).create(true);
-                    } else {
-                        LOG.warn("The configuration option 'createSchemas' is false.\n"
-                            + "Even though Flyway is configured not to create any schemas, the schema history table still needs a schema to reside in.\n"
-                            + "You must manually create a schema for the schema history table to reside in.\n"
-                            + "See "
-                            + FlywayDbWebsiteLinks.MIGRATIONS);
-                    }
-
-                    final BaselineResult baselineResult = doBaseline(schemaHistory, callbackExecutor, database);
-
-                    callbackExecutor.onOperationFinishEvent(Event.AFTER_BASELINE_OPERATION_FINISH, baselineResult);
-
-                    return baselineResult;
-                }, false, flywayTelemetryManager);
+                return new BaselineCommandExtension(flywayExecutor).handle(configuration, Collections.emptyList());
             } catch (final Exception e) {
                 telemetryModel.setException(e);
                 throw e;
@@ -450,28 +291,13 @@ public class Flyway {
     public RepairResult repair() throws FlywayException {
         final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
         try (final EventTelemetryModel telemetryModel = new EventTelemetryModel("repair", flywayTelemetryManager)) {
-            if (canUseNativeConnectors(configuration)) {
-                final var verb = findVerbExtension(configuration, "repair");
-                if (verb.isPresent()) {
-                    LOG.debug("Native Connectors for repair is set and a verb is present");
-                    return (RepairResult) verb.get().executeVerb(configuration);
-                } else {
-                    LOG.warn("Native Connectors for repair is set but no verb is present");
-                }
+            final Optional<VerbExtension> verb = findNativeConnectorsVerb("repair");
+            if (verb.isPresent()) {
+                return (RepairResult) verb.get().executeVerb(configuration);
             }
 
             try {
-                return flywayExecutor.execute((migrationResolver, schemaHistory, database, defaultSchema, schemas, callbackExecutor, statementInterceptor) -> {
-                    final RepairResult repairResult = new DbRepair(database,
-                        migrationResolver,
-                        schemaHistory,
-                        callbackExecutor,
-                        configuration).repair();
-
-                    callbackExecutor.onOperationFinishEvent(Event.AFTER_REPAIR_OPERATION_FINISH, repairResult);
-
-                    return repairResult;
-                }, true, flywayTelemetryManager);
+                return new RepairCommandExtension(flywayExecutor).handle(configuration, Collections.emptyList());
             } catch (final Exception e) {
                 telemetryModel.setException(e);
                 throw e;
@@ -490,58 +316,27 @@ public class Flyway {
      * @throws FlywayException when undo failed.
      */
     public OperationResult undo() throws FlywayException {
-        if (canUseNativeConnectors(configuration)) {
-            final var verb = findVerbExtension(configuration, "undo");
-            if (verb.isPresent()) {
-                final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
-                try (final EventTelemetryModel ignored = new EventTelemetryModel("undo", flywayTelemetryManager)) {
-                    LOG.debug("Native Connectors for undo is set and a verb is present");
-                    return (OperationResult) verb.get().executeVerb(configuration);
-                }
-            } else {
-                LOG.warn("Native Connectors for undo is set but no verb is present");
+        final Optional<VerbExtension> verb = findNativeConnectorsVerb("undo");
+        if (verb.isPresent()) {
+            final FlywayTelemetryManager flywayTelemetryManager = getTelemetryManager(configuration);
+            try (final EventTelemetryModel ignored = new EventTelemetryModel("undo", flywayTelemetryManager)) {
+                return verb.get().executeVerb(configuration);
             }
         }
-        return runCommand("undo", Collections.emptyList());
+        return CommandExtensionUtils.runCommandExtension(configuration, "undo", Collections.emptyList());
     }
 
-    private OperationResult runCommand(final String command, final List<String> flags) {
-        return CommandExtensionUtils.runCommandExtension(configuration, command, flags);
-    }
+    private Optional<VerbExtension> findNativeConnectorsVerb(final String command) {
+        if (!canUseNativeConnectors(configuration)) {
+            return Optional.empty();
+        }
 
-    private CleanResult doClean(final Database database,
-        final SchemaHistory schemaHistory,
-        final Schema defaultSchema,
-        final Schema[] schemas,
-        final CallbackExecutor<Event> callbackExecutor) {
-        return new DbClean(database, schemaHistory, defaultSchema, schemas, callbackExecutor, configuration).clean();
-    }
-
-    private ValidateResult doValidate(final Database database,
-        final CompositeMigrationResolver migrationResolver,
-        final SchemaHistory schemaHistory,
-        final Schema defaultSchema,
-        final Schema[] schemas,
-        final CallbackExecutor<Event> callbackExecutor,
-        final ValidatePattern[] ignorePatterns) {
-        final ValidateResult validateResult = new DbValidate(database,
-            schemaHistory,
-            defaultSchema,
-            migrationResolver,
-            configuration,
-            callbackExecutor,
-            ignorePatterns).validate();
-
-        return validateResult;
-    }
-
-    private BaselineResult doBaseline(final SchemaHistory schemaHistory,
-        final CallbackExecutor<Event> callbackExecutor,
-        final Database database) {
-        return new DbBaseline(schemaHistory,
-            configuration.getBaselineVersion(),
-            configuration.getBaselineDescription(),
-            callbackExecutor,
-            database).baseline();
+        final Optional<VerbExtension> verb = findVerbExtension(configuration, command);
+        if (verb.isPresent()) {
+            LOG.debug("Native Connectors for " + command + " is set and a verb is present");
+        } else {
+            LOG.warn("Native Connectors for " + command + " is set but no verb is present");
+        }
+        return verb;
     }
 }

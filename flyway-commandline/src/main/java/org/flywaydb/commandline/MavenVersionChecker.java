@@ -31,6 +31,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
@@ -88,6 +89,18 @@ class MavenVersionChecker {
         }
 
         return null;
+    }
+
+    static void printUpdateMessage(final CompletableFuture<String> updateCheckFuture)
+        throws ExecutionException, InterruptedException {
+        if (updateCheckFuture.isDone()
+            && !updateCheckFuture.isCompletedExceptionally()
+            && !updateCheckFuture.isCancelled()) {
+            final var updateMessage = updateCheckFuture.get();
+            if (updateMessage != null) {
+                LOG.info(updateMessage);
+            }
+        }
     }
 
     private MavenMetadata getMavenMetadata()

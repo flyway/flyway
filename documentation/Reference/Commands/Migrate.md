@@ -56,9 +56,10 @@ sections can be set as parameters on the `migrate` command:
 * Migration reading settings
 * Migration execution settings
 * Flyway schema history settings
-* Flyway Pipelines integration settings
+* Flyway Insights integration settings
 * Baseline settings
 * Placeholders
+* Settings in the `publish` namespace
 * Settings in database-specific namespaces
 * Settings in secrets management namespaces
 

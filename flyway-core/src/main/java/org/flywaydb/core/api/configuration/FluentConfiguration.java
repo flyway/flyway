@@ -125,6 +125,16 @@ public class FluentConfiguration implements Configuration {
         return this;
     }
 
+    public FluentConfiguration environmentGroup(final String environmentGroup) {
+        config.setEnvironmentGroup(environmentGroup);
+        return this;
+    }
+
+    public FluentConfiguration aggregationBucket(final String aggregationBucket) {
+        config.setAggregationBucket(aggregationBucket);
+        return this;
+    }
+
     public FluentConfiguration reloadPluginConfiguration() {
         config.reloadPluginConfiguration();
         return this;

@@ -33,6 +33,7 @@ import org.flywaydb.core.internal.nc.NativeConnectorsDatabase;
 import org.flywaydb.core.internal.nc.schemahistory.SchemaHistoryItem;
 import org.flywaydb.core.internal.nc.schemahistory.SchemaHistoryModel;
 import org.flywaydb.core.extensibility.ConfigurationParameter;
+import org.flywaydb.core.extensibility.EnvironmentGroupBehavior;
 import org.flywaydb.core.extensibility.VerbExtension;
 import org.flywaydb.nc.callbacks.CallbackManager;
 import org.flywaydb.nc.utils.VerbUtils;
@@ -46,6 +47,12 @@ public class InfoVerbExtension implements VerbExtension {
     @Override
     public String getCommand() {
         return COMMAND;
+    }
+
+    // No effect: the environment group check always asks InfoCommandExtension. Matches it for consistency.
+    @Override
+    public EnvironmentGroupBehavior getEnvironmentGroupBehavior() {
+        return EnvironmentGroupBehavior.PER_ENVIRONMENT;
     }
 
     @Override

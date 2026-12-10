@@ -10,8 +10,6 @@ Currently supported engines:
 - Flyway Engine
 - Comparison Engines
 
-If no environment is specified, the default environment will be used, if it exists.
-
 - On success: Displays 'Connection successful' for each successful engine connected and exits with a status code 0.
 - On failure: Displays database specific connection error with diagnostic information and a non-zero status code.
 - On success with JSON output: Displays a message that lists the engines that Flyway connected to

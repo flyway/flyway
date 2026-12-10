@@ -28,6 +28,7 @@ import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.output.OperationResult;
 import org.flywaydb.core.extensibility.CommandExtension;
+import org.flywaydb.core.extensibility.EnvironmentGroupBehavior;
 import org.flywaydb.core.extensibility.EventTelemetryModel;
 
 public class InitCommandExtensionStub implements CommandExtension<OperationResult> {
@@ -41,8 +42,8 @@ public class InitCommandExtensionStub implements CommandExtension<OperationResul
     }
 
     @Override
-    public boolean requiresFlywayInstance() {
-        return false;
+    public EnvironmentGroupBehavior getEnvironmentGroupBehavior() {
+        return EnvironmentGroupBehavior.ONCE_WITHOUT_ENVIRONMENT;
     }
 
     @Override

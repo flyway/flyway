@@ -21,6 +21,7 @@ package org.flywaydb.database.sqlserver.fabricDataWarehouse;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.internal.database.base.Database;
 import org.flywaydb.core.internal.exception.FlywaySqlException;
@@ -39,6 +40,11 @@ public class FabricDataWarehouseDatabaseType extends SQLServerDatabaseType {
     @Override
     public String getName() {
         return "Fabric Data Warehouse";
+    }
+
+    @Override
+    public List<String> getSupportedEngines() {
+        return List.of("FabricDataWarehouse");
     }
 
     @Override

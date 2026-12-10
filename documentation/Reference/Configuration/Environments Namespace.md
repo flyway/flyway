@@ -119,4 +119,4 @@ Running with `-configFiles="flyway1.toml,flyway2.toml"` results in the `sample` 
 Properties that were originally part of the regular flyway configuration (`-url`, `-user`,
 `-password`) can still be used for backwards compatibility. Flyway applies them to the current environment, as selected by the
 [`environment`](<Configuration/Flyway Namespace/Flyway Environment Setting>) setting, overriding any values that environment already has.
-If no environment is selected, this is the environment named `default`.
+If no environment is selected, Flyway applies them to the [environment it creates automatically](<Configuration/Flyway Namespace/Flyway Environment Setting#notes>), named `default`.

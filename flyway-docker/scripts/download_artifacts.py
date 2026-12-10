@@ -1,7 +1,9 @@
+import argparse
 import sys
 import urllib.request
 from urllib.error import HTTPError
 import time
+from cli_utils import add_image_args
 
 
 def get_repo_url(edition, version, artifact_suffix):
@@ -28,9 +30,14 @@ def await_and_download_artifact(edition, version, artifact_suffix):
             print("Unable to download artifacts. Trying again in 2 seconds...")
 
 
+def _parse_args(argv):
+    parser = argparse.ArgumentParser(description="Download released Flyway command-line archives for building images.")
+    add_image_args(parser)
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    edition = sys.argv[1]
-    version = sys.argv[2]
-    await_and_download_artifact(edition, version, "")
-    await_and_download_artifact(edition, version, "-linux-alpine-x64")
+    args = _parse_args(sys.argv[1:])
+    await_and_download_artifact(args.edition, args.version, "")
+    await_and_download_artifact(args.edition, args.version, "-linux-alpine-x64")
     

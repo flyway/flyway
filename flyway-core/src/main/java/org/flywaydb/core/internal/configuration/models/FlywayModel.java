@@ -24,6 +24,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.ExtensionMethod;
 import org.flywaydb.core.internal.util.MergeUtils;
+import org.flywaydb.core.internal.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,18 +37,23 @@ import java.util.HashMap;
 @ExtensionMethod(MergeUtils.class)
 public class FlywayModel extends FlywayEnvironmentModel {
 
+    public static final String DEFAULT_AGGREGATION_BUCKET = "aggregation";
+
     private String environment;
+    private String environmentGroup;
     private String outputType;
     private Boolean outputProgress;
     private Boolean outputLogsInJson;
     private String provisionMode;
     private String color;
+    private String aggregationBucket;
 
     public static FlywayModel defaults() {
         final FlywayModel model = new FlywayModel();
         model.environment = ConfigurationModel.DEFAULT_ENVIRONMENT;
         model.setOutputProgress(false);
         model.setReportFilename(DEFAULT_REPORT_FILENAME);
+        model.setAggregationBucket(DEFAULT_AGGREGATION_BUCKET);
         model.setDetectEncoding(false);
         model.setEncoding("UTF-8");
         model.setExecuteInTransaction(true);
@@ -103,14 +109,22 @@ public class FlywayModel extends FlywayEnvironmentModel {
         this.provisionMode = mode;
     }
 
+    public void setAggregationBucket(final String aggregationBucket) {
+        if (StringUtils.hasText(aggregationBucket)) {
+            this.aggregationBucket = aggregationBucket;
+        }
+    }
+
     public FlywayModel merge(final FlywayModel otherPojo) {
         final FlywayModel result = new FlywayModel();
         result.environment = environment.merge(otherPojo.environment);
+        result.environmentGroup = environmentGroup.merge(otherPojo.environmentGroup);
         result.outputProgress = outputProgress.merge(otherPojo.outputProgress);
         result.outputLogsInJson = outputLogsInJson.merge(otherPojo.outputLogsInJson);
         result.outputType = outputType.merge(otherPojo.outputType);
         result.provisionMode = provisionMode.merge(otherPojo.provisionMode);
         result.color = color.merge(otherPojo.color);
+        result.aggregationBucket = aggregationBucket.merge(otherPojo.aggregationBucket);
         result.setReportFilename(getReportFilename().merge(otherPojo.getReportFilename()));
         result.setEncoding(getEncoding().merge(otherPojo.getEncoding()));
         result.setDetectEncoding(getDetectEncoding().merge(otherPojo.getDetectEncoding()));

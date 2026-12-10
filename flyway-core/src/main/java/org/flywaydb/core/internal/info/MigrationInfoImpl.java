@@ -144,11 +144,12 @@ public class MigrationInfoImpl implements MigrationInfo {
                 return cherryPickState;
             }
 
-            if (shouldNotExecuteMigration) {
+            final MigrationState resolvedState = resolvedMigration.getState(context);
+            if (shouldNotExecuteMigration && !isBaselineState(resolvedState)) {
                 return MigrationState.IGNORED;
             }
 
-            return resolvedMigration.getState(context);
+            return resolvedState;
         }
 
         return appliedMigration.getState(context, outOfOrder, resolvedMigration);
@@ -393,28 +394,23 @@ public class MigrationInfoImpl implements MigrationInfo {
             return getInstalledRank().compareTo(o.getInstalledRank());
         }
 
-        final MigrationState state = getState();
-        final MigrationState oState = o.getState();
-
-        // Below baseline migrations come before applied ones
-        if ((state == MigrationState.BELOW_BASELINE || state == MigrationState.BASELINE_IGNORED)
-            && oState.isApplied()) {
-            return -1;
-        }
-        if (state.isApplied() && (oState == MigrationState.BELOW_BASELINE
-            || oState == MigrationState.BASELINE_IGNORED)) {
-            return 1;
-        }
-
-        // Sort installed before pending
-        if (getInstalledRank() != null) {
-            return -1;
-        }
-        if (o.getInstalledRank() != null) {
-            return 1;
+        final int groupComparison = Integer.compare(sortGroup(this), sortGroup(o));
+        if (groupComparison != 0) {
+            return groupComparison;
         }
 
         return compareVersion(o);
+    }
+
+    private static int sortGroup(final MigrationInfo info) {
+        if (info.getInstalledRank() != null) {
+            return 1;
+        }
+        return isBaselineState(info.getState()) ? 0 : 2;
+    }
+
+    private static boolean isBaselineState(final MigrationState state) {
+        return state == MigrationState.BELOW_BASELINE || state == MigrationState.BASELINE_IGNORED;
     }
 
     @Override

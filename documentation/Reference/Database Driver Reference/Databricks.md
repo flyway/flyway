@@ -3,7 +3,7 @@ subtitle: Databricks
 ---
 
 - **Verified DB Versions:** Databricks SQL 2026.39
-- **Verified Client Version:** Flyway v13 & driver v3.4.2
+- **Verified Client Version:** Flyway v13 & driver v3.4.6
 - **Maintainer:** {% include redgate-badge.html %}
 
 ## Supported Versions and Support Levels
@@ -18,7 +18,7 @@ subtitle: Databricks
 | **SSL support**                    | Required (Databricks only accepts TLS connections; keep `ssl=1` in the URL)                                                |
 | **Ships with Flyway Command-line** | Yes                                                                                                                        |
 | **Maven Central coordinates**      | `com.databricks:databricks-jdbc`                                                                                           |
-| **Supported versions**             | `3.4.2` (the version that ships with Flyway)  |
+| **Supported versions**             | `3.4.6` (the version that ships with Flyway)  |
 | **Default Java class**             | `com.databricks.client.jdbc.Driver`                                                                                        |
 
 Copy the host and HTTP path from the **Connection details** tab of your SQL warehouse, for example:

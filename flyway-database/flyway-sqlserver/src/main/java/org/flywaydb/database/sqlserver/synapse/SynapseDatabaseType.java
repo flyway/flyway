@@ -30,6 +30,7 @@ import org.flywaydb.core.internal.jdbc.StatementInterceptor;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 
 public class SynapseDatabaseType extends SQLServerDatabaseType {
     @Override
@@ -40,6 +41,11 @@ public class SynapseDatabaseType extends SQLServerDatabaseType {
     @Override
     public String getName() {
         return "Azure Synapse";
+    }
+
+    @Override
+    public List<String> getSupportedEngines() {
+        return List.of("AzureSynapse");
     }
 
     @Override

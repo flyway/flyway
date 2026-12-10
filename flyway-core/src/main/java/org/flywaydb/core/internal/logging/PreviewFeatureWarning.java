@@ -31,6 +31,7 @@ public class PreviewFeatureWarning {
     private static final List<String> LOGGED_FEATURES = new ArrayList<>();
 
     public static final String NATIVE_CONNECTORS = "Native Connectors";
+    public static final String ENVIRONMENT_GROUPS = "Multi-environment support";
 
     public static boolean isPreviewFeatureEnabled(final String featureName,
         final String environmentVariable,

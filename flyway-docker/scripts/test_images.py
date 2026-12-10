@@ -4,13 +4,11 @@ import subprocess
 from typing import List
 import argparse
 from docker_utils import ensure_image, get_all_tags
-from cli_utils import  bool_arg
+from cli_utils import add_image_args
 
 def _parse_args(argv: List[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Run functional tests against built Flyway / Redgate images.")
-    p.add_argument("edition", choices=["flyway", "redgate"], help="Edition to test")
-    p.add_argument("version", help="Version tag used when building images")
-    p.add_argument("test_mode", type=bool_arg, help="If true, test only base variant (plus mongo)")
+    add_image_args(p, "Only test the base variant (plus mongo).")
     p.add_argument("--env-pass", metavar="VAR", action="append", help="Pass-through environment variable to container (e.g. AWS_REGION)")
     p.add_argument("--dry-run", "-n", action="store_true", help="Print planned docker run commands without executing")
     return p.parse_args(argv)

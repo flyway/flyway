@@ -90,15 +90,14 @@ This namespace contains the configurations specific to the Flyway engine.
 | Setting                                                          | Tier      | Type   | Description                                                   |
 |------------------------------------------------------------------|-----------|--------|---------------------------------------------------------------|
 | [`email`](<Configuration/Flyway Namespace/Flyway Email Setting>) | Community | String | Email to be used in conjunction with a personal access token. |
-| [`token`](<Configuration/Flyway Namespace/Flyway Token Setting>) | Community | String | Personal access token used for licensing Flyway.              |
+| [`token`](<Configuration/Flyway Namespace/Flyway Token Setting>) | Community | String | Personal access token used for Flyway licensing.              |
 
-## Flyway Pipelines integration settings
+## Flyway Insights integration settings
 {% include preview.html %}
 
-| Setting                                                                                         | Tier      | Type    | Description                                                           |
-|-------------------------------------------------------------------------------------------------|-----------|---------|-----------------------------------------------------------------------|
-| [`pipelineId`](<Configuration/Flyway Namespace/Flyway Pipeline Id Setting>)                     | Community | String  | An id for identifying your pipeline.                                  |
-| [`publishResult`](<Configuration/Flyway Namespace/Flyway Publish Result Setting>)               | Community | Boolean | Whether to publish the result of your Flyway run to Flyway Pipelines. |
+| Setting                                                                           | Tier       | Type    | Description                                                          |
+|-----------------------------------------------------------------------------------|------------|---------|----------------------------------------------------------------------|
+| [`publishResult`](<Configuration/Flyway Namespace/Flyway Publish Result Setting>) | Enterprise | Boolean | Whether to publish the result of your Flyway run to Flyway Insights. |
 
 ## Baseline settings
 
@@ -122,9 +121,10 @@ This namespace contains the configurations specific to the Flyway engine.
 
 ## General namespaces
 
-| Namespace                                                                        | Description                            |
-|----------------------------------------------------------------------------------|----------------------------------------|
-| [`placeholders`](<Configuration/Flyway Namespace/Flyway Placeholders Namespace>) | Placeholders to replace in migrations. |
+| Namespace                                                                        | Description                                         |
+|----------------------------------------------------------------------------------|-----------------------------------------------------|
+| [`placeholders`](<Configuration/Flyway Namespace/Flyway Placeholders Namespace>) | Placeholders to replace in migrations.              |
+| [`publish`](<Configuration/Flyway Namespace/Flyway Publish Namespace>)           | Settings for publishing results to Flyway Insights. |
 
 ## Database-specific namespaces
 

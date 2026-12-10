@@ -66,6 +66,7 @@ sections can be set as parameters on the `undo` command:
 * Migration reading settings
 * Migration execution settings
 * Flyway schema history settings
+* Flyway Insights integration settings
 * Placeholders
 * Settings in database-specific namespaces
 * Settings in secrets management namespaces

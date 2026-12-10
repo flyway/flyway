@@ -89,9 +89,14 @@ public class DefaultCallbackExecutor<E extends CallbackEvent<E>> implements Call
 
     @Override
     public void onMigrateOrUndoEvent(final E event) {
-        final Context context = new SimpleContext(configuration, null, migrationInfo, null);
+        onMigrateOrUndoEvent(event, null);
+    }
+
+    @Override
+    public void onMigrateOrUndoEvent(final E event, final OperationResult operationResult) {
+        final Context context = new SimpleContext(configuration, null, migrationInfo, operationResult);
         if (callbacks.stream().anyMatch(callback -> callback.supports(event, context))) {
-            execute(event, database.getEventConnection());
+            execute(event, database.getEventConnection(), operationResult);
             database.disposeEventConnection();
         }
     }
@@ -165,7 +170,13 @@ public class DefaultCallbackExecutor<E extends CallbackEvent<E>> implements Call
     }
 
     private Collection<String> execute(final E event, final Connection connection) {
-        final Context context = new SimpleContext(configuration, connection, null, null, database);
+        return execute(event, connection, null);
+    }
+
+    private Collection<String> execute(final E event,
+        final Connection connection,
+        final OperationResult operationResult) {
+        final Context context = new SimpleContext(configuration, connection, null, operationResult, database);
 
         final Collection<GenericCallback<E>> callbacksToExecute = callbacks.stream()
             .filter(x -> x.supports(event, context))

@@ -2,9 +2,7 @@
 subtitle: SAP HANA
 ---
 
-- **Verified Versions:** 
-  - On-Premise: 1.0, 2.0
-  - SAP HANA Cloud: 4.0
+- **Verified Versions:** 2.0 SPS08
 - **Maintainer:** {% include redgate-badge.html %}
 
 ## Supported Versions and Support Levels

@@ -57,3 +57,9 @@ Flyway.configure()
     .environment("env1")   
     .load()
 ```
+
+## Notes
+
+Flyway always creates an environment named `default`. If you don't set `environment`, Flyway uses this environment.
+
+Do not define an environment named `default`, as this is intended for internal use where you are not configuring your own environments. Instead, give each environment a descriptive name, such as `development` or `production`, and select it with `environment`.

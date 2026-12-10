@@ -29,6 +29,7 @@ import org.flywaydb.core.internal.jdbc.StatementInterceptor;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 
 @CustomLog
 public class BabelfishDatabaseType extends SQLServerDatabaseType {
@@ -40,6 +41,11 @@ public class BabelfishDatabaseType extends SQLServerDatabaseType {
     @Override
     public String getName() {
         return "Babelfish";
+    }
+
+    @Override
+    public List<String> getSupportedEngines() {
+        return List.of("Babelfish");
     }
 
     @Override

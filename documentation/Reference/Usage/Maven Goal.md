@@ -57,6 +57,11 @@ To use Teams & Enterprise features, you will need the following dependencies to 
         &lt;dependencies&gt;
             &lt;dependency&gt;
                 &lt;groupId&gt;<strong>com.redgate.flyway</strong>&lt;/groupId&gt;
+                &lt;artifactId&gt;flyway-proprietary&lt;/artifactId&gt;
+                &lt;version&gt;{{ site.flywayVersion }}&lt;/version&gt;
+            &lt;/dependency&gt;
+            &lt;dependency&gt;
+                &lt;groupId&gt;<strong>com.redgate.flyway</strong>&lt;/groupId&gt;
                 &lt;artifactId&gt;flyway-redgate-licensing&lt;/artifactId&gt;
                 &lt;version&gt;{{ site.flywayVersion }}&lt;/version&gt;
             &lt;/dependency&gt;

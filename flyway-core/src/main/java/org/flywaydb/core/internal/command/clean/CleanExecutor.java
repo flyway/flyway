@@ -25,11 +25,14 @@ import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.callback.Event;
 import org.flywaydb.core.api.output.CleanResult;
 import org.flywaydb.core.internal.callback.CallbackExecutor;
+import org.flywaydb.core.internal.command.clean.CleanModel.Mode;
 import org.flywaydb.core.internal.database.base.Connection;
 import org.flywaydb.core.internal.database.base.Database;
 import org.flywaydb.core.internal.database.base.Schema;
 import org.flywaydb.core.internal.exception.FlywaySqlException;
+import org.flywaydb.core.internal.jdbc.ExecutionTemplate;
 import org.flywaydb.core.internal.jdbc.ExecutionTemplateFactory;
+import org.flywaydb.core.internal.jdbc.PlainExecutionTemplate;
 import org.flywaydb.core.internal.schemahistory.SchemaHistory;
 import org.flywaydb.core.internal.util.StopWatch;
 import org.flywaydb.core.internal.util.TimeFormat;
@@ -41,42 +44,40 @@ import java.util.List;
 
 @CustomLog
 public class CleanExecutor {
-    protected final Connection connection;
-    protected final Database database;
-    protected final SchemaHistory schemaHistory;
-    protected final CallbackExecutor<Event> callbackExecutor;
-    protected final ProgressLogger progress;
+    private final Connection connection;
+    private final Database database;
+    private final SchemaHistory schemaHistory;
+    private final CallbackExecutor<Event> callbackExecutor;
+    private final ProgressLogger progress;
+    private final CleanModel cleanModel;
+    private final Mode mode;
 
     public CleanExecutor(final Connection connection,
         final Database database,
         final SchemaHistory schemaHistory,
-        final CallbackExecutor<Event> callbackExecutor) {
+        final CallbackExecutor<Event> callbackExecutor,
+        final CleanModel cleanModel) {
         this.connection = connection;
         this.database = database;
         this.schemaHistory = schemaHistory;
         this.callbackExecutor = callbackExecutor;
         this.progress = database.getConfiguration().createProgress("clean");
+        this.cleanModel = cleanModel;
+        this.mode = cleanModel.getMode() == null ? Mode.DEFAULT : Mode.valueOf(cleanModel.getMode());
     }
 
     public void clean(final Schema defaultSchema, final Schema[] schemas, final CleanResult cleanResult) {
+        final Schema[] schemasToClean = getSchemasToClean(schemas);
         try {
             connection.changeCurrentSchemaTo(defaultSchema);
-
-            List<String> dropSchemas = new ArrayList<>();
-            try {
-                dropSchemas = schemaHistory.getSchemasCreatedByFlyway();
-            } catch (Exception e) {
-                LOG.error("Error while checking whether the schemas should be dropped. Schemas will not be dropped", e);
-            }
-
-            clean(schemas, cleanResult, dropSchemas);
+            clean(schemasToClean, cleanResult, getSchemasToDrop(schemasToClean));
         } catch (FlywayException e) {
             callbackExecutor.onEvent(Event.AFTER_CLEAN_ERROR);
             throw e;
         }
     }
 
-    protected void clean(final Schema[] schemas, final CleanResult cleanResult, final List<String> dropSchemas) {
+    private void clean(final Schema[] schemas, final CleanResult cleanResult, final List<String> dropSchemas) {
         dropDatabaseObjectsPreSchemas();
 
         final List<Schema> schemaList = new ArrayList<>(Arrays.asList(schemas));
@@ -197,10 +198,42 @@ public class CleanExecutor {
             TimeFormat.format(stopWatch.getTotalTimeMillis())));
     }
 
-    protected void doCleanSchema(final Schema schema) {
-        ExecutionTemplateFactory.createExecutionTemplate(connection.getJdbcConnection(), database, true).execute(() -> {
+    private void doCleanSchema(final Schema schema) {
+        final ExecutionTemplate executionTemplate = mode == Mode.ALL
+            ? new PlainExecutionTemplate(true)
+            : ExecutionTemplateFactory.createExecutionTemplate(connection.getJdbcConnection(), database, true);
+        executionTemplate.execute(() -> {
             schema.clean();
             return null;
         });
+    }
+
+    private Schema[] getSchemasToClean(final Schema[] schemas) {
+        if (mode == Mode.DEFAULT) {
+            return schemas;
+        }
+
+        if (database.getConfiguration().getSchemas().length > 0) {
+            throw new FlywayException("'flyway.schemas' must be empty when using clean modes other than default");
+        }
+
+        return Arrays.stream(database.getAllSchemas())
+            .filter(s -> cleanModel.getSchemas() == null || !cleanModel.getSchemas()
+                .getExclude()
+                .contains(s.getName()))
+            .toArray(Schema[]::new);
+    }
+
+    private List<String> getSchemasToDrop(final Schema[] schemas) {
+        if (mode == Mode.ALL) {
+            return Arrays.stream(schemas).map(Schema::getName).toList();
+        }
+
+        try {
+            return schemaHistory.getSchemasCreatedByFlyway();
+        } catch (Exception e) {
+            LOG.error("Error while checking whether the schemas should be dropped. Schemas will not be dropped", e);
+            return new ArrayList<>();
+        }
     }
 }

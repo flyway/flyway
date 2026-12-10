@@ -35,6 +35,7 @@ import org.flywaydb.core.api.callback.Event;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.flywaydb.core.api.exception.FlywayValidateException;
+import org.flywaydb.core.api.output.MigrateErrorResult;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.flywaydb.core.api.output.OperationResult;
 import org.flywaydb.core.api.output.ValidateResult;
@@ -44,6 +45,7 @@ import org.flywaydb.core.internal.configuration.CoreConfigurationParameters;
 import org.flywaydb.core.internal.info.MigrationConfigPrinter;
 import org.flywaydb.core.internal.nc.NativeConnectorsDatabase;
 import org.flywaydb.core.extensibility.ConfigurationParameter;
+import org.flywaydb.core.extensibility.EnvironmentGroupBehavior;
 import org.flywaydb.core.extensibility.VerbExtension;
 import org.flywaydb.core.internal.license.VersionPrinter;
 import org.flywaydb.core.internal.util.FlywayDbWebsiteLinks;
@@ -67,6 +69,12 @@ public class MigrateVerbExtension implements VerbExtension {
     @Override
     public String getCommand() {
         return COMMAND;
+    }
+
+    // No effect: the environment group check always asks MigrateCommandExtension. Matches it for consistency.
+    @Override
+    public EnvironmentGroupBehavior getEnvironmentGroupBehavior() {
+        return EnvironmentGroupBehavior.PER_ENVIRONMENT;
     }
 
     @Override
@@ -230,7 +238,8 @@ public class MigrateVerbExtension implements VerbExtension {
             callbackManager.handleEvent(Event.AFTER_MIGRATE_ERROR,
                 database,
                 configuration,
-                context.getParsingContext());
+                context.getParsingContext(),
+                new MigrateErrorResult(migrateResult, e));
             throw e;
         }
 

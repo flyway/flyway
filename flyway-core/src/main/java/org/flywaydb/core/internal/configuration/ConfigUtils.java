@@ -791,6 +791,37 @@ public class ConfigUtils {
         return ClassUtils.getGettableFieldValues(model, "environments." + envKey + ".");
     }
 
+    public static boolean isEnvironmentGroupRun(final Configuration config) {
+        return config.getCurrentEnvironmentGroupName() != null;
+    }
+
+    public static void validateEnvironmentAndEnvironmentGroupExclusive(final ConfigurationModel config) {
+        final String environmentGroup = config.getFlyway().getEnvironmentGroup();
+        final String environment = config.getFlyway().getEnvironment();
+        if (!StringUtils.hasText(environmentGroup)
+            || !StringUtils.hasText(environment)
+            || isBuiltInDefaultEnvironment(config, environment)) {
+            return;
+        }
+
+        throw new FlywayException("Both environment '"
+            + environment
+            + "' and environment group '"
+            + environmentGroup
+            + "' are set. Set either an environment or an environment group, not both.",
+            CoreErrorCode.CONFIGURATION);
+    }
+
+    private static boolean isBuiltInDefaultEnvironment(final ConfigurationModel config, final String environment) {
+        if (!ConfigurationModel.DEFAULT_ENVIRONMENT.equals(environment)) {
+            return false;
+        }
+        final EnvironmentModel defaultEnvironment = config.getEnvironments().get(ConfigurationModel.DEFAULT_ENVIRONMENT);
+        return defaultEnvironment == null
+            || getEnvironmentMap(defaultEnvironment, environment).equals(getEnvironmentMap(new EnvironmentModel(),
+            environment));
+    }
+
     public static void dumpConfigurationMap(final Map<String, String> config, final String configMessage) {
         if ("true".equalsIgnoreCase(System.getenv("FLYWAY_LOG_DEBUG_CONFIGURATION_MAP"))) {
             LOG.debug(configMessage);
@@ -963,6 +994,10 @@ public class ConfigUtils {
         return getFilenameWithWorkingDirectory(conf.getReportFilename(), conf);
     }
 
+    public static String getAggregationBucketWithWorkingDirectory(final Configuration conf) {
+        return getFilenameWithWorkingDirectory(conf.getAggregationBucket(), conf);
+    }
+
     public static String getFilenameWithWorkingDirectory(final String filename, final Configuration conf) {
         return getFilenameWithWorkingDirectory(filename, conf.getWorkingDirectory());
     }
@@ -1092,6 +1127,15 @@ public class ConfigUtils {
                                              ? null
                                              : modernConfig.getEnvironments().get(name);
         final String displayName = environment == null ? null : environment.getDisplayName();
+        return StringUtils.hasText(displayName) ? name + " (" + displayName + ")" : name;
+    }
+
+    public static String describeCurrentEnvironmentGroup(final Configuration configuration) {
+        final String name = configuration.getCurrentEnvironmentGroupName();
+        if (name == null) {
+            return null;
+        }
+        final String displayName = configuration.getModernConfig().getEnvironmentGroups().get(name).getDisplayName();
         return StringUtils.hasText(displayName) ? name + " (" + displayName + ")" : name;
     }
 }

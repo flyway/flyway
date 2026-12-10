@@ -33,6 +33,7 @@ import org.flywaydb.core.internal.parser.ParsingContext;
 
 import java.sql.Connection;
 import java.sql.Types;
+import java.util.List;
 import java.util.Properties;
 
 @CustomLog
@@ -40,6 +41,11 @@ public class SQLServerDatabaseType extends BaseDatabaseType {
     @Override
     public String getName() {
         return "SQL Server";
+    }
+
+    @Override
+    public List<String> getSupportedEngines() {
+        return List.of("SQLServer", "FabricSqlDatabase");
     }
 
     @Override

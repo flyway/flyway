@@ -1,6 +1,7 @@
 bin
 build
 target
+target-*/
 node_modules
 __pycache__
 *.iml
@@ -63,6 +64,7 @@ out/**
 
 .worktrees/
 .claude/settings.local.json
+.claude/worktrees/
 .loop-state.md
 
 # Workflow state (local tracking file, not for VCS)

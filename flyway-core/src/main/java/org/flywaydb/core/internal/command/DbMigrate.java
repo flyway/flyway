@@ -29,6 +29,7 @@ import org.flywaydb.core.api.callback.Event;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.api.executor.Context;
 import org.flywaydb.core.api.output.CommandResultFactory;
+import org.flywaydb.core.api.output.MigrateErrorResult;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.flywaydb.core.api.resolver.ResolvedMigration;
 import org.flywaydb.core.internal.callback.CallbackExecutor;
@@ -114,7 +115,7 @@ public class DbMigrate {
 
             logSummary(count, migrateResult.getTotalMigrationTime(), migrateResult.targetSchemaVersion);
         } catch (FlywayException e) {
-            callbackExecutor.onMigrateOrUndoEvent(Event.AFTER_MIGRATE_ERROR);
+            callbackExecutor.onMigrateOrUndoEvent(Event.AFTER_MIGRATE_ERROR, new MigrateErrorResult(migrateResult, e));
             throw e;
         }
 

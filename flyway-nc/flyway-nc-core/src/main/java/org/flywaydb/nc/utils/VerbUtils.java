@@ -60,7 +60,7 @@ import org.flywaydb.nc.info.NativeConnectorsMigrationInfoImpl;
 
 @CustomLog
 public class VerbUtils {
-    private static boolean databaseInfoPrinted;
+    private static String loggedEnvironment;
 
     public static Collection<LoadableResourceMetadata> scanForResources(final Configuration configuration,
         final ParsingContext parsingContext,
@@ -80,11 +80,12 @@ public class VerbUtils {
             () -> new FlywayException("No Native Connectors database plugin found for the designated database"));
 
         database.initialize(getResolvedEnvironment(configuration, null), configuration);
-        if (!databaseInfoPrinted) {
+        final String environment = configuration.getCurrentEnvironmentName();
+        if (!Objects.equals(environment, loggedEnvironment)) {
             LOG.info("Environment: " + ConfigUtils.describeCurrentEnvironment(configuration));
             LOG.info("Database: " + database.redactUrl(configuration.getUrl()) + " (" + database.getDatabaseMetaData()
                 .productName() + ")");
-            databaseInfoPrinted = true;
+            loggedEnvironment = environment;
         }
         return database;
     }

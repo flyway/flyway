@@ -20,85 +20,67 @@
 package org.flywaydb.nc.info;
 
 import java.util.Comparator;
-import java.util.Map;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.MigrationState;
 import org.flywaydb.core.api.configuration.Configuration;
+import org.flywaydb.core.extensibility.MigrationType;
 import org.flywaydb.core.internal.nc.NativeConnectorsMigrationComparator;
 
 public class VersionOrderMigrationComparator implements NativeConnectorsMigrationComparator {
+    private static final int BELOW_BASELINE_GROUP = 0;
+    private static final int APPLIED_GROUP = 1;
+    private static final int UNAPPLIED_GROUP = 2;
+
     @Override
     public int getPriority(final Configuration configuration) {
         return 0;
     }
 
-    // States in order - highest number goes to the end of the list
-    private static final Map<MigrationState, Integer> STATE_ORDER = Map.of(MigrationState.IGNORED,
-        3,
-        MigrationState.PENDING,
-        2,
-        MigrationState.AVAILABLE,
-        1);
-
     @Override
     public Comparator<MigrationInfo> getComparator(final Configuration configuration) {
         return (o1, o2) -> {
-
-            final boolean o1BaselineOrdering = o1.getState() == MigrationState.BELOW_BASELINE
-                || o1.getState() == MigrationState.BASELINE_IGNORED
-                || o1.getState() == MigrationState.BASELINE;
-            final boolean o2BaselineOrdering = o2.getState() == MigrationState.BELOW_BASELINE
-                || o2.getState() == MigrationState.BASELINE_IGNORED
-                || o2.getState() == MigrationState.BASELINE;
-            if (o1BaselineOrdering && o2BaselineOrdering) {
-                if (o1.getState() == o2.getState()) {
-                    return o1.getVersion().compareTo(o2.getVersion());
-                }
-                return o1.getState().compareTo(o2.getState());
+            final int groupComparison = Integer.compare(group(o1), group(o2));
+            if (groupComparison != 0) {
+                return groupComparison;
             }
 
-            if (((o1.getState() == MigrationState.BELOW_BASELINE || o1.getState() == MigrationState.BASELINE_IGNORED)
-                && o2.getState() == MigrationState.SUCCESS) || ((o2.getState() == MigrationState.BELOW_BASELINE
-                || o2.getState() == MigrationState.BASELINE_IGNORED) && o1.getState() == MigrationState.SUCCESS)) {
-                return o1.getState().compareTo(o2.getState());
-            }
-
-            if ((o1.getState() == MigrationState.ABOVE_TARGET && o2.getState() == MigrationState.SUCCESS)
-                || (o2.getState() == MigrationState.ABOVE_TARGET && o1.getState() == MigrationState.SUCCESS)) {
-                return o2.getState().compareTo(o1.getState());
-            }
-
-            if (o1.isApplied() && o2.isApplied()) {
+            if (o1.isApplied()) {
                 return Integer.compare(o1.getInstalledRank(), o2.getInstalledRank());
             }
 
-            if (STATE_ORDER.containsKey(o1.getState()) && STATE_ORDER.containsKey(o2.getState())) {
-                if (o1.getState() != o2.getState()) {
-                    return STATE_ORDER.get(o1.getState()).compareTo(STATE_ORDER.get(o2.getState()));
-                }
-                if (o1.isVersioned() && o2.isVersioned()) {
-                    return o1.getVersion().compareTo(o2.getVersion());
-                } else if (o1.isRepeatable() && o2.isRepeatable()) {
-                    return o1.getDescription().compareTo(o2.getDescription());
-                } else {
-                    return o1.getVersion() != null ? -1 : 1;
-                }
-            }
-
-            if (STATE_ORDER.containsKey(o1.getState())) {
-                return 1;
-            }
-            if (STATE_ORDER.containsKey(o2.getState())) {
-                return -1;
-            }
-            //            return o1.getVersion().compareTo(o2.getVersion());
-
-            if (o1.isRepeatable() && o2.isRepeatable()) {
-                return o1.getDescription().compareTo(o2.getDescription());
-            }
-
-            return o1.getVersion() != null ? -1 : 1;
+            return compareVersionedBeforeRepeatable(o1, o2);
         };
+    }
+
+    private static int group(final MigrationInfo info) {
+        if (info.isApplied()) {
+            return APPLIED_GROUP;
+        }
+        if (info.getState() == MigrationState.BELOW_BASELINE || info.getState() == MigrationState.BASELINE_IGNORED) {
+            return BELOW_BASELINE_GROUP;
+        }
+        return UNAPPLIED_GROUP;
+    }
+
+    private static int compareVersionedBeforeRepeatable(final MigrationInfo o1, final MigrationInfo o2) {
+        if (o1.isVersioned() && o2.isVersioned()) {
+            final int versionComparison = o1.getVersion().compareTo(o2.getVersion());
+            if (versionComparison != 0) {
+                return versionComparison;
+            }
+            return Integer.compare(typeRank(o1.getType()), typeRank(o2.getType()));
+        }
+        if (o1.isRepeatable() && o2.isRepeatable()) {
+            return o1.getDescription().compareTo(o2.getDescription());
+        }
+        return o1.isVersioned() ? -1 : 1;
+    }
+
+    private static int typeRank(final MigrationType type) {
+        if (type.isUndo()) {
+            return 2;
+        }
+        return type.isBaseline() ? 1 : 0;
     }
 
     @Override

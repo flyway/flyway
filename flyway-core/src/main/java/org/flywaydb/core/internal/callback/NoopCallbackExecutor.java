@@ -44,6 +44,10 @@ public enum NoopCallbackExecutor implements CallbackExecutor<Event> {
     }
 
     @Override
+    public void onMigrateOrUndoEvent(final Event event, final OperationResult operationResult) {
+    }
+
+    @Override
     public void onMainConnectionEvent(final Event event) {
     }
 

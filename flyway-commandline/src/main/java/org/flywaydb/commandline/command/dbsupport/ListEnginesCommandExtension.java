@@ -29,6 +29,7 @@ import org.flywaydb.core.TelemetrySpan;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.extensibility.CommandExtension;
+import org.flywaydb.core.extensibility.EnvironmentGroupBehavior;
 import org.flywaydb.core.extensibility.EventTelemetryModel;
 import org.flywaydb.core.extensibility.LicenseGuard;
 import org.flywaydb.core.internal.database.GeneralDatabaseType;
@@ -52,8 +53,8 @@ public class ListEnginesCommandExtension implements CommandExtension<DbSupportRe
     }
 
     @Override
-    public boolean requiresFlywayInstance() {
-        return false;
+    public EnvironmentGroupBehavior getEnvironmentGroupBehavior() {
+        return EnvironmentGroupBehavior.ONCE_WITHOUT_ENVIRONMENT;
     }
 
     @Override

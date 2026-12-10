@@ -38,7 +38,7 @@ By downloading Flyway Community Gradle Plugin you confirm that you have read and
 </table>
 
 
-To use Teams & Enterprise features, you will need to add the following dependency to your `build.gradle`:
+To use Teams & Enterprise features, you will need to add the following dependencies to your `build.gradle`:
 
 ```groovy
 buildscript {
@@ -49,6 +49,7 @@ buildscript {
         }
     }
     dependencies {
+        classpath "com.redgate.flyway:flyway-proprietary:{{ site.flywayVersion }}"
         classpath "com.redgate.flyway:flyway-redgate-licensing:{{ site.flywayVersion }}"
     }
 }

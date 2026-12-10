@@ -8,7 +8,7 @@ redirect_from: Configuration/checkDriftOnMigrate/
 {% include deprecation.html %}
 
 __This parameter is deprecated and will be removed in a future release.__
-Drift results from the [Check Drift](https://documentation.red-gate.com/flyway/flyway-concepts/drift-analysis) command are published when [`publishResult`](<Configuration/Flyway Namespace/Flyway Publish Result Setting>) is set, so schema snapshots no longer need to be stored in Flyway Pipelines.
+Drift results from the [Check Drift](https://documentation.red-gate.com/flyway/flyway-concepts/drift-analysis) command are published when [`publishResult`](<Configuration/Flyway Namespace/Flyway Publish Result Setting>) is set, so schema snapshots no longer need to be stored in Flyway Insights.
 
 ## Description
 
@@ -16,9 +16,9 @@ Enables automatic drift checks on migrate. Requires an online authentication met
 See [Flyway Licensing](https://documentation.red-gate.com/fd/licensing-164167730.html) for more details.
 Also requires [`publishResult`](<Configuration/Flyway Namespace/Flyway Publish Result Setting>) to be set.
 
-On migrate, a snapshot of your database schema is uploaded to [Flyway Pipelines](https://flyway.red-gate.com/).
-Subsequent runs of migrate will compare the latest snapshot in Flyway Pipelines to your deployment target before script execution.
-If your deployment target is different from the schema snapshot in Flyway Pipelines, a drift alert will be issued to Flyway Pipelines.
+On migrate, a snapshot of your database schema is uploaded to [Flyway Insights](https://flyway.red-gate.com/).
+Subsequent runs of migrate will compare the latest snapshot in Flyway Insights to your deployment target before script execution.
+If your deployment target is different from the schema snapshot in Flyway Insights, a drift alert will be issued to Flyway Insights.
 
 Check drift on migrate is an alternative to the [Check Drift](https://documentation.red-gate.com/flyway/flyway-concepts/drift-analysis) command.
 

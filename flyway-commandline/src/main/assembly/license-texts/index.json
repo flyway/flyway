@@ -109,10 +109,6 @@
       "path": "cached/MIT-1.txt",
       "sha256": "d7e7b6fc80acb28e65c2beafe25fc7bda78164830bce5f91672b446f131163b3"
     },
-    "https://app.snyk.io/vuln/snyk:lic:maven:com.azure:azure-monitor-opentelemetry-exporter:MIT": {
-      "path": "cached/MIT-1.txt",
-      "sha256": "d7e7b6fc80acb28e65c2beafe25fc7bda78164830bce5f91672b446f131163b3"
-    },
     "https://app.snyk.io/vuln/snyk:lic:maven:com.azure:azure-xml:MIT": {
       "path": "cached/MIT-1.txt",
       "sha256": "d7e7b6fc80acb28e65c2beafe25fc7bda78164830bce5f91672b446f131163b3"
@@ -761,14 +757,6 @@
       "path": "cached/Apache-2.0-0.txt",
       "sha256": "4b89e2ad7b757f99b0f9b2f24dc5c7cd302fd9b5f20f05cafc8b1bafb28bab63"
     },
-    "https://app.snyk.io/vuln/snyk:lic:maven:io.opentelemetry:opentelemetry-sdk-extension-autoconfigure:Apache-2.0": {
-      "path": "cached/Apache-2.0-0.txt",
-      "sha256": "4b89e2ad7b757f99b0f9b2f24dc5c7cd302fd9b5f20f05cafc8b1bafb28bab63"
-    },
-    "https://app.snyk.io/vuln/snyk:lic:maven:io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi:Apache-2.0": {
-      "path": "cached/Apache-2.0-0.txt",
-      "sha256": "4b89e2ad7b757f99b0f9b2f24dc5c7cd302fd9b5f20f05cafc8b1bafb28bab63"
-    },
     "https://app.snyk.io/vuln/snyk:lic:maven:io.opentelemetry:opentelemetry-sdk-logs:Apache-2.0": {
       "path": "cached/Apache-2.0-0.txt",
       "sha256": "4b89e2ad7b757f99b0f9b2f24dc5c7cd302fd9b5f20f05cafc8b1bafb28bab63"
@@ -778,10 +766,6 @@
       "sha256": "4b89e2ad7b757f99b0f9b2f24dc5c7cd302fd9b5f20f05cafc8b1bafb28bab63"
     },
     "https://app.snyk.io/vuln/snyk:lic:maven:io.opentelemetry:opentelemetry-sdk-trace:Apache-2.0": {
-      "path": "cached/Apache-2.0-0.txt",
-      "sha256": "4b89e2ad7b757f99b0f9b2f24dc5c7cd302fd9b5f20f05cafc8b1bafb28bab63"
-    },
-    "https://app.snyk.io/vuln/snyk:lic:maven:io.opentelemetry:opentelemetry-semconv:Apache-2.0": {
       "path": "cached/Apache-2.0-0.txt",
       "sha256": "4b89e2ad7b757f99b0f9b2f24dc5c7cd302fd9b5f20f05cafc8b1bafb28bab63"
     },
@@ -1590,10 +1574,6 @@
       "sha256": "e9e1b2278b59fbe3414e158aa804543d4872338b4bf198f0324294a16b7f2c22"
     },
     "https://app.snyk.io/vuln/snyk:lic:pip:charset-normalizer:MIT": {
-      "path": "cached/MIT-1.txt",
-      "sha256": "d7e7b6fc80acb28e65c2beafe25fc7bda78164830bce5f91672b446f131163b3"
-    },
-    "https://app.snyk.io/vuln/snyk:lic:maven:com.azure:azure-monitor-opentelemetry-autoconfigure:MIT": {
       "path": "cached/MIT-1.txt",
       "sha256": "d7e7b6fc80acb28e65c2beafe25fc7bda78164830bce5f91672b446f131163b3"
     },

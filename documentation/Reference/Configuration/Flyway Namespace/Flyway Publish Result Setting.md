@@ -3,16 +3,16 @@ subtitle: flyway.publish_result
 redirect_from: Configuration/publish_result/
 ---
 
-{% include redgate.html %}
+{% include enterprise.html %}
 
 {% include preview.html %}
 
 ## Description
 
-Whether to publish the result of your Flyway run to Flyway Pipelines.
-See the Flyway Pipelines documentation [here](https://red-gate.com/flyway/pipelines/documentation).
+Whether to publish the result of your Flyway run to Flyway Insights.
+See the [Flyway Insights documentation](https://documentation.red-gate.com/flyway/flyway-insights).
 
-**Note:** Flyway Pipelines is currently in preview.
+**Note:** Flyway Insights is currently in preview.
 
 ## Type
 

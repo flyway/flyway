@@ -4,6 +4,7 @@ from docker_utils import Tag
 import subprocess
 import sys
 import argparse
+from cli_utils import add_image_args
 
 def get_suffixes(edition: str, version: str) -> tuple[list[str], list[Tag]]:
     use_buildx = (edition != REDGATE_OVERLAY.name)
@@ -36,17 +37,8 @@ def get_tag_commands(source_tag: str, target_tag: str) -> str:
     return f"docker tag {source_tag} {target_tag}"
 
 def _parse_args(argv: list[str]) -> argparse.Namespace:
-    def bool_arg(value: str) -> bool:
-      val = value.lower()
-      if val in {"true", "1", "yes", "y"}:
-        return True
-      if val in {"false", "0", "no", "n"}:
-        return False
-      raise argparse.ArgumentTypeError(f"Invalid boolean value: {value}")
     parser = argparse.ArgumentParser(description="Release Flyway / Redgate Docker images.")
-    parser.add_argument("edition", choices=["flyway", "redgate"], help="Which edition to release images for.")
-    parser.add_argument("version", help="Flyway version (e.g. 10.20.0)")
-    parser.add_argument("test_mode", type=bool_arg, help="If false, release. Otherwise publish to internal registry.")
+    add_image_args(parser, "Publish to the internal test registry instead of Docker Hub.")
     parser.add_argument("--dry-run", "-n", action="store_true", dest="dry_run", help="Print the planned docker commands without executing them.")
     return parser.parse_args(argv)
 
