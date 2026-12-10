@@ -22,6 +22,7 @@ package org.flywaydb.locations.s3;
 import java.io.Reader;
 import java.nio.channels.Channels;
 import java.nio.charset.Charset;
+import lombok.AccessLevel;
 import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
 import org.flywaydb.core.api.FlywayException;
@@ -34,15 +35,20 @@ import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
 @CustomLog
-@RequiredArgsConstructor
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class AwsS3Resource extends LoadableResource {
     private final String bucketName;
     private final S3Object s3ObjectSummary;
     private final Charset encoding;
+    private final S3Client scanClient;
+
+    public AwsS3Resource(final String bucketName, final S3Object s3ObjectSummary, final Charset encoding) {
+        this(bucketName, s3ObjectSummary, encoding, null);
+    }
 
     @Override
     public Reader read() {
-        final S3Client s3 = S3ClientFactory.getClient();
+        final S3Client s3 = scanClient != null ? scanClient : S3ClientFactory.getClient();
         try {
             final GetObjectRequest.Builder builder = GetObjectRequest.builder()
                 .bucket(bucketName)
