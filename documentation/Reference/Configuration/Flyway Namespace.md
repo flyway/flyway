@@ -99,6 +99,12 @@ This namespace contains the configurations specific to the Flyway engine.
 |-----------------------------------------------------------------------------------|------------|---------|----------------------------------------------------------------------|
 | [`publishResult`](<Configuration/Flyway Namespace/Flyway Publish Result Setting>) | Enterprise | Boolean | Whether to publish the result of your Flyway run to Flyway Insights. |
 
+## Native connector settings
+
+| Setting | Tier | Type | Description |
+|---------|------|------|-------------|
+| [`nativeConnectors.processTimeout`](<Configuration/Flyway Namespace/Flyway Native Connectors Process Timeout Setting>) | Community | Integer | Maximum external migration process execution time in seconds. |
+
 ## Baseline settings
 
 | Setting                                                                                       | Tier      | Type    | Description                                                               |
