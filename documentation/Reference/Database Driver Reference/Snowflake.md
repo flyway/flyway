@@ -64,6 +64,7 @@ buildscript {
 ## SQL Script Syntax
 
 - Standard SQL syntax with statement delimiter **;**
+- A `CREATE ALERT` condition uses `IF (EXISTS (...)) THEN`. End the migration statement with a semicolon after the alert action.
 
 ### Compatibility
 
