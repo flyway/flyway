@@ -20,7 +20,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.flywaydb</groupId>
   <artifactId>flyway-parent</artifactId>
-  <version>13.14.0</version>
+  <version>13.15.0</version>
   <packaging>pom</packaging>
   <name>${project.artifactId}</name>
   <description>Flyway: Database Migrations Made Easy.</description>
@@ -83,7 +83,7 @@
     <version.aws-java-sdk>2.44.14</version.aws-java-sdk> <!-- TODO: revert back to range once nexus is better -->
     <version.aws-secretsmanager>2.1.0</version.aws-secretsmanager>
     <version.azure-identity>1.18.5</version.azure-identity>
-    <version.build-helper-maven-plugin>3.6.1</version.build-helper-maven-plugin>
+    <version.build-helper-maven-plugin>3.9.0</version.build-helper-maven-plugin>
     <version.cassandra-jdbc>5.0.3</version.cassandra-jdbc>
     <version.cassandra-nc>4.19.2</version.cassandra-nc>
     <version.commonslogging>1.2</version.commonslogging>
@@ -106,7 +106,7 @@
     <version.hsqldb>2.7.2</version.hsqldb>
     <version.informix>4.50.3</version.informix>
     <version.jansi>4.3.1</version.jansi>
-    <version.jackson>3.1.8</version.jackson>
+    <version.jackson>3.1.10</version.jackson>
     <version.jaybird>3.0.10</version.jaybird>
     <version.jboss>3.2.15.Final</version.jboss>
     <version.jetbrains-annotations>26.1.0</version.jetbrains-annotations>
@@ -136,7 +136,7 @@
     <version.mssql-jdbc>${version.mssql}.jre11</version.mssql-jdbc>
     <version.mssql-jdbc_auth.x86>${version.mssql}.x86</version.mssql-jdbc_auth.x86>
     <version.mssql-jdbc_auth.x64>${version.mssql}.x64</version.mssql-jdbc_auth.x64>
-    <version.netty>4.2.21.Final</version.netty>
+    <version.netty>4.2.22.Final</version.netty>
     <version.oracle>21.18.0.0</version.oracle>
     <version.osgi>4.3.1</version.osgi>
     <version.p6spy>3.9.1</version.p6spy>
@@ -150,7 +150,7 @@
     <version.spanner>2.40.0</version.spanner>
     <version.springjdbc>5.3.19</version.springjdbc>
     <version.sqlite>3.50.3.0</version.sqlite>
-    <version.surefire>3.5.5</version.surefire>
+    <version.surefire>3.6.1</version.surefire>
     <version.mockito>5.25.0</version.mockito>
     <version.testcontainers>1.21.4</version.testcontainers>
   </properties>
@@ -718,11 +718,11 @@
         </plugin>
         <plugin>
           <artifactId>maven-install-plugin</artifactId>
-          <version>3.1.4</version>
+          <version>3.2.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-deploy-plugin</artifactId>
-          <version>3.1.4</version>
+          <version>3.2.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-jar-plugin</artifactId>
@@ -735,11 +735,6 @@
               </configuration>
             </execution>
           </executions>
-        </plugin>
-        <plugin>
-          <groupId>org.apache.felix</groupId>
-          <artifactId>maven-bundle-plugin</artifactId>
-          <version>5.1.8</version>
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
@@ -755,7 +750,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-antrun-plugin</artifactId>
-          <version>3.1.0</version>
+          <version>3.2.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-plugin-plugin</artifactId>
@@ -773,7 +768,7 @@
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>exec-maven-plugin</artifactId>
-          <version>3.6.3</version>
+          <version>3.8.0</version>
         </plugin>
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
@@ -797,11 +792,11 @@
              Pinned here only to satisfy the require-plugin-versions enforcer rule below. -->
         <plugin>
           <artifactId>maven-site-plugin</artifactId>
-          <version>3.12.1</version>
+          <version>3.22.0</version>
         </plugin>
         <plugin>
           <artifactId>maven-enforcer-plugin</artifactId>
-          <version>3.6.2</version>
+          <version>3.7.0</version>
         </plugin>
         <plugin>
           <groupId>org.projectlombok</groupId>
@@ -884,12 +879,6 @@
         <configuration>
           <argLine>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${version.mockito}/mockito-core-${version.mockito}.jar -Xshare:off</argLine>
           <groups>${flyway-test.groups}</groups>
-          <properties>
-            <property>
-              <name>listener</name>
-              <value>org.junit.platform.launcher.listeners.LoggingListener</value>
-            </property>
-          </properties>
         </configuration>
       </plugin>
       <plugin>
@@ -900,12 +889,6 @@
           </systemPropertyVariables>
           <argLine>-XX:ReservedCodeCacheSize=128m -Xmx4096m -javaagent:${settings.localRepository}/org/mockito/mockito-core/${version.mockito}/mockito-core-${version.mockito}.jar -Xshare:off</argLine>
           <groups>${flyway-test.groups}</groups>
-          <properties>
-            <property>
-              <name>listener</name>
-              <value>org.junit.platform.launcher.listeners.LoggingListener</value>
-            </property>
-          </properties>
           <includes>
             <include>**/*Test.java</include>
           </includes>

@@ -16,6 +16,19 @@ See [Flyway Schema History Table](https://documentation.red-gate.com/display/FD/
 flyway info -infoSinceDate="01/12/2020 13:00"
 ```
 
+### Info across an environment group
+
+{% include preview.html %}
+
+```bash
+flyway info -environmentGroup=prod
+```
+
+This shows the migrations for every environment in the
+[environment group](<Configuration/Flyway Namespace/Flyway Environment Group Setting>) `prod`.
+If one environment fails, the others are still shown, and Flyway exits with an error naming the environments that
+failed.
+
 ### Info via Maven
 
 ```bash

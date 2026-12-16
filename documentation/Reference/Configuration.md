@@ -18,6 +18,7 @@ Root level namespaces:
 | Namespace                                                     | Description                                                                                     |
 |---------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
 | [`environments`](<Configuration/Environments Namespace>)      | All the database environments used in the development or deployment of this project.            |
+| [`environmentGroups`](<Configuration/Environment Groups Namespace>) | Named groups of environments, for running a command against several environments at once. |
 | [`flyway`](<Configuration/Flyway Namespace>)                  | The configurations relating to the flyway engine. These are parameters for flyway CLI commands. |
 | [`flywayDesktop`](<Configuration/Flyway Desktop Namespace>)   | The configurations specific to Flyway Desktop.                                                  |
 | [`redgateCompare`](<Configuration/Redgate Compare Namespace>) | The configurations relating to database comparisons and deployment script generation.           |

@@ -14,6 +14,7 @@ The `check` command encapsulates the following operations:
 | [`check -changes`](<Commands/Check/Check Changes>) | Enterprise         | Generate a report of pending changes to a database.                                                          |
 | [`check -dryrun`](<Commands/Check/Check DryRun>)   | Teams & Enterprise | Perform a dry run, generating a deployment script representing what will be run when deployment is executed. |
 | [`check -code`](<Commands/Check/Check Code>)       | All                | Run code review on your migrations.                                                                          |
+| [`check -risk`](<Commands/Check/Check Risk>)       | Enterprise         | Use an AI model to assess the risk of your pending migrations (preview).                                     |
 
 `check` produces a [report file](<Configuration/Flyway Namespace/Flyway Report Filename Setting>) that contains the results of the operation.
 

@@ -2,7 +2,6 @@
 subtitle: Cassandra - Native Connectors
 ---
 
-- **Status:** {% include preview.html %}
 - **Verified Versions:** N/A
 - **Maintainer:** {% include redgate-badge.html %}
 
@@ -20,8 +19,6 @@ subtitle: Cassandra - Native Connectors
 | **Default port**                   | 9042                                                                                                 |
 
 ## Using Flyway with Cassandra Native Connectors
-
-Flyway's Native Connector support for Cassandra requires setting the environment variable `FLYWAY_NATIVE_CONNECTORS=true`.
 
 Unlike the JDBC connector, the Native Connector communicates directly with Cassandra using the Java driver API rather than going through a JDBC wrapper. The legacy `jdbc:cassandra://` prefix is also accepted but deprecated.
 

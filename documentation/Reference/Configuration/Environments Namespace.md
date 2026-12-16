@@ -25,6 +25,7 @@ Flyway warns if you configure environments whose names differ only by case, as t
 | [`connectRetries`](<Configuration/Environments Namespace/Environment Connect Retries Setting>)                  | No                                                            | Integer      | The maximum number of retries when attempting to connect to the database.              |
 | [`connectRetriesInterval`](<Configuration/Environments Namespace/Environment Connect Retries Interval Setting>) | No                                                            | Integer      | The maximum time between retries when attempting to connect to the database.           |
 | [`provisioner`](<Configuration/Environments Namespace/Environment Provisioner Setting>)                         | No                                                            | String       | Determines the type of provisioning to use for this database.                          |
+| [`environmentGroups`](<Configuration/Environments Namespace/Environment Environment Groups Setting>)            | No                                                            | String array | The [environment groups](<Configuration/Environment Groups Namespace>) this environment belongs to. |
 
 ## Deprecated settings
 

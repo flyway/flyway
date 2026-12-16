@@ -37,6 +37,27 @@ Note that it is also possible to chain these commands:
 flyway prepare -source=schemaModel deploy -environment=production -saveSnapshot=true
 ```
 
+### Deploying to every environment in an environment group
+
+{% include preview.html %}
+
+```
+flyway deploy -scriptFilename="D__deployment.sql" -environmentGroup=prod
+```
+
+This deploys the script to every environment in the
+[environment group](<Configuration/Flyway Namespace/Flyway Environment Group Setting>) `prod`.
+If one environment fails, the others are still deployed to, and Flyway exits with an error naming the environments
+that failed.
+
+Every environment gets the same script, unless it sets its own `scriptFilename`:
+
+```toml
+[environments.london]
+environmentGroups = ["prod"]
+flyway.deploy.scriptFilename = "deployments/london.sql"
+```
+
 ### Deploying to an environment not contained in the TOML configuration
 
 ```

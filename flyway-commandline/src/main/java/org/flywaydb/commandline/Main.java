@@ -25,6 +25,7 @@ import static org.flywaydb.commandline.MavenVersionChecker.printUpdateMessage;
 import static org.flywaydb.commandline.ThreadUtils.terminate;
 import static org.flywaydb.commandline.command.CommandLineEnvironmentGroupPlanner.allRunOnceWithoutEnvironment;
 import static org.flywaydb.commandline.command.CommandLineEnvironmentGroupPlanner.checkEnvironmentGroupSupported;
+import static org.flywaydb.commandline.command.CommandLineEnvironmentGroupPlanner.configurationWithoutEnvironment;
 import static org.flywaydb.commandline.command.CommandLineEnvironmentGroupPlanner.configurationWithoutEnvironmentGroup;
 import static org.flywaydb.commandline.command.CommandLineEnvironmentGroupPlanner.environmentGroupFailure;
 import static org.flywaydb.commandline.command.CommandLineEnvironmentGroupPlanner.runsOnceWithoutEnvironment;
@@ -128,8 +129,9 @@ public class Main {
 
                 final OperationResult result;
                 if (allRunOnceWithoutEnvironment(commandLineArguments, configuration)) {
-                    result = executeEachCommandOnceWithoutEnvironment(commandLineArguments, configuration);
-                    reportGenerationOutput = runReportGenerators(result, configuration);
+                    final Configuration onceConfiguration = configurationWithoutEnvironment(configuration);
+                    result = executeEachCommandOnceWithoutEnvironment(commandLineArguments, onceConfiguration);
+                    reportGenerationOutput = runReportGenerators(result, onceConfiguration);
                     throwResultException(result);
                 } else if (ConfigUtils.isEnvironmentGroupRun(configuration)) {
                     result = executeEachCommandAcrossEnvironmentGroup(commandLineArguments, configuration);

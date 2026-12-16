@@ -43,6 +43,7 @@ Flyway provides a comprehensive set of commands to manage database migrations an
 | [**Migrate**](<Commands/Migrate>) | Community | Executes pending migrations against target environment                                                                                                                    |
 | [**Undo**](<Commands/Undo>) | Teams | Rolls back the most recently applied versioned migration                                                                                                                  |
 | [**Check Drift**](<Commands/Check/Check Drift>) | Enterprise | Detects schema drift between the database and migrations                                                                                                                  |
+| [**Aggregate**](<Commands/Aggregate>) | Enterprise | Combines the reports of several environments into one report (preview)                                                                                                    |
 | [**Check DryRun**](<Commands/Check/Check DryRun>) | Teams | Performs a dry run of migrations to preview changes                                                                                                                       |
 | [**Prepare**](<Commands/Prepare>) | Enterprise | Generates a deployment script from a [comparison source](https://documentation.red-gate.com/fd/database-comparisons-273973459.html#Databasecomparisons-Comparisonsources) |
 | [**Deploy**](<Commands/Deploy>) | Enterprise | Executes deployment scripts against target databases                                                                                                                      |
@@ -53,6 +54,8 @@ Flyway provides a comprehensive set of commands to manage database migrations an
 | Command | Tier | Description |
 |---------|------|-------------|
 | [**Mcp**](<Commands/Mcp>) | Enterprise | Starts the [Flyway MCP Server](<Usage/Flyway MCP Server>), exposing tools for AI coding agents to work with a Flyway project |
+| [**Check Risk**](<Commands/Check/Check Risk>) | Enterprise | Uses an AI model to assess the risk of pending migrations, as described in [AI-powered risk assessment](<Usage/AI-powered Risk Assessment>) (preview) |
+| [**Risk Metadata**](<Commands/Risk Metadata>) | Enterprise | Collects metadata about a database, such as approximate table sizes and usage, for `check -risk` to use (preview) |
 
 ## Utilities
 

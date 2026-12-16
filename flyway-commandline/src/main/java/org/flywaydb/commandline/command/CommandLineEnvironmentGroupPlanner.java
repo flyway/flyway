@@ -29,6 +29,7 @@ import org.flywaydb.core.api.configuration.ClassicConfiguration;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.extensibility.CommandExtension;
 import org.flywaydb.core.extensibility.EnvironmentGroupBehavior;
+import org.flywaydb.core.internal.configuration.models.ConfigurationModel;
 
 public class CommandLineEnvironmentGroupPlanner {
     public static void checkEnvironmentGroupSupported(final CommandLineArguments commandLineArguments,
@@ -78,6 +79,14 @@ public class CommandLineEnvironmentGroupPlanner {
         final ClassicConfiguration configurationWithoutGroup = new ClassicConfiguration(configuration);
         configurationWithoutGroup.setEnvironmentGroup(null);
         return configurationWithoutGroup;
+    }
+
+    public static Configuration configurationWithoutEnvironment(final Configuration configuration) {
+        final ClassicConfiguration configurationWithoutEnvironment = new ClassicConfiguration(configuration);
+        configurationWithoutEnvironment.setEnvironmentGroup(null);
+        configurationWithoutEnvironment.setEnvironment(ConfigurationModel.DEFAULT_ENVIRONMENT);
+        configurationWithoutEnvironment.reloadPluginConfiguration();
+        return configurationWithoutEnvironment;
     }
 
     public static boolean runsOnceWithoutEnvironment(final String operation, final Configuration configuration) {

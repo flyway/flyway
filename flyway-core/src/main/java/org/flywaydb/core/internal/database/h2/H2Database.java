@@ -22,6 +22,7 @@ package org.flywaydb.core.internal.database.h2;
 import org.flywaydb.core.api.MigrationVersion;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.internal.database.base.Database;
+import org.flywaydb.core.internal.database.base.InternalTableDialect;
 import org.flywaydb.core.internal.database.base.Table;
 import org.flywaydb.core.internal.exception.FlywaySqlException;
 import org.flywaydb.core.internal.jdbc.JdbcConnectionFactory;
@@ -221,5 +222,10 @@ public class H2Database extends Database<H2Connection> {
     @Override
     public boolean catalogIsSchema() {
         return false;
+    }
+
+    @Override
+    protected InternalTableDialect createInternalTableDialect() {
+        return new H2InternalTableDialect(this);
     }
 }

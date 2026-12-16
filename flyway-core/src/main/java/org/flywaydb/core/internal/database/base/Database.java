@@ -22,6 +22,7 @@ package org.flywaydb.core.internal.database.base;
 import lombok.CustomLog;
 import lombok.Getter;
 import org.flywaydb.core.api.CoreMigrationType;
+import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.MigrationVersion;
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.extensibility.LicenseGuard;
@@ -75,6 +76,7 @@ public abstract class Database<C extends Connection> implements Closeable {
     private C migrationConnection;
     private C eventConnection;
     private C mainConnection;
+    private InternalTableDialect internalTableDialect;
     /**
      * The 'major.minor' version of this database.
      */
@@ -485,6 +487,16 @@ public abstract class Database<C extends Connection> implements Closeable {
     }
 
     public void close() {
+        try {
+            if (internalTableDialect != null) {
+                internalTableDialect.dropEmptyTables();
+            }
+        } finally {
+            closeConnections();
+        }
+    }
+
+    private void closeConnections() {
         if (!useSingleConnection() && migrationConnection != null) {
             migrationConnection.close();
         }
@@ -574,5 +586,27 @@ public abstract class Database<C extends Connection> implements Closeable {
 
     public CleanModel getCleanModel(final Configuration conf) {
         return new CleanModel();
+    }
+
+    public final boolean supportsInternalTables() {
+        return internalTableDialect() != null;
+    }
+
+    public final InternalTable getInternalTable(final Schema<?, ?> schema, final InternalTableDefinition definition) {
+        if (!supportsInternalTables()) {
+            throw new FlywayException(getDatabaseType().getName() + " does not support internal tables");
+        }
+        return internalTableDialect().getInternalTable(schema, definition);
+    }
+
+    protected InternalTableDialect createInternalTableDialect() {
+        return null;
+    }
+
+    InternalTableDialect internalTableDialect() {
+        if (internalTableDialect == null) {
+            internalTableDialect = createInternalTableDialect();
+        }
+        return internalTableDialect;
     }
 }

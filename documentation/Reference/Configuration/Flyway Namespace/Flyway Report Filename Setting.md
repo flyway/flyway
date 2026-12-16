@@ -52,3 +52,7 @@ FLYWAY_REPORT_FILENAME=flyway_report.html
 ## Notes
 
 Empty `reportFilename` will be replaced by the default value.
+
+When a command runs across an [environment group](<Configuration/Flyway Namespace/Flyway Environment Group Setting>), `reportFilename` is ignored for the per-environment reports. Each environment writes its report to the [aggregation bucket](<Configuration/Flyway Namespace/Flyway Aggregation Bucket Setting>) as `<environment>.html` and `<environment>.json` instead.
+
+The [`aggregate`](<Commands/Aggregate>) command writes the aggregated report to `reportFilename`.

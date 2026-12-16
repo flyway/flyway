@@ -23,6 +23,22 @@ See [Migrations](https://documentation.red-gate.com/display/FD/Migrations) for m
 flyway migrate
 ```
 
+### Migrate across an environment group
+
+{% include preview.html %}
+
+```bash
+flyway migrate -environmentGroup=prod
+```
+
+This migrates every environment in the
+[environment group](<Configuration/Flyway Namespace/Flyway Environment Group Setting>) `prod`.
+If one environment fails, the others are still migrated, and Flyway exits with an error naming the environments that
+failed. Each environment writes its own report to the
+[aggregation bucket](<Configuration/Flyway Namespace/Flyway Aggregation Bucket Setting>).
+
+Commands can be chained, for example `flyway check -drift migrate -environmentGroup=prod`.
+
 ### Migrate via Maven
 
 ```bash

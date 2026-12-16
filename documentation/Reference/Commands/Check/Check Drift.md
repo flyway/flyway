@@ -62,6 +62,30 @@ the target database which underlies the report.
 This assumes that the migrations deployed to the target environment represent the full state of that database at the
 point of last deployment.
 
+### Checking every environment in an environment group
+
+{% include preview.html %}
+
+```bash
+flyway check -drift -environmentGroup="prod"
+```
+
+This checks every environment in the [environment group](<Configuration/Flyway Namespace/Flyway Environment Group Setting>)
+`prod`. If one environment fails, the others are still checked, and Flyway exits with an error naming the environments
+that failed. In a group run:
+
+- Each environment writes its own report to the
+  [aggregation bucket](<Configuration/Flyway Namespace/Flyway Aggregation Bucket Setting>) as `<environment>.html` and
+  `<environment>.json`. `reportFilename` is ignored for these reports
+- Each environment writes its drift resolution scripts to its own subfolder of the
+  [drift resolution folder](<Configuration/Flyway Namespace/Flyway Check Namespace/Flyway Check Drift Resolution Folder Setting>),
+  such as `drift-resolution/london/`
+- Only `-drift` can be used. Flyway fails with an error if `-changes`, `-code` or `-dryrun` is set
+
+To combine the reports into one, use the [`aggregate`](<Commands/Aggregate>) command.
+
+See [Tutorial: Multi-target drift](<Tutorials/Tutorial - Multi-target drift>) for a walkthrough.
+
 ## Parameters
 
 ### Optional
@@ -79,6 +103,8 @@ point of last deployment.
 | [`generateDriftResolutionScripts`](<Configuration/Flyway Namespace/Flyway Check Namespace/Flyway Check Generate Drift Resolution Scripts Setting>) | check     | Generates scripts for reverting, incorporating, or filtering the drift, if drift is detected.                         |
 | [`driftResolutionFolder`](<Configuration/Flyway Namespace/Flyway Check Namespace/Flyway Check Drift Resolution Folder Setting>)                    | check     | The folder in which drift resolution scripts are generated, if drift is detected.                                     |
 | [`environment`](<Configuration/Flyway Namespace/Flyway Environment Setting>)                                                                       | (root)    | The target environment id.                                                                                            |
+| [`environmentGroup`](<Configuration/Flyway Namespace/Flyway Environment Group Setting>)                                                            | (root)    | The environment group to check, instead of a single environment.                                                      |
+| [`aggregationBucket`](<Configuration/Flyway Namespace/Flyway Aggregation Bucket Setting>)                                                          | (root)    | The folder for per-environment reports when an environment group is set.                                              |
 | [`reportFilename`](<Configuration/Flyway Namespace/Flyway Report Filename Setting>)                                                                | (root)    | The output path of the generated report.                                                                              |
 | [`workingDirectory`](<Command-line Parameters/Working Directory Parameter>)                                                                        | (root)    | The directory to consider the current working directory. All relative paths will be considered relative to this.      |
 | [{environment parameters}](<Configuration/Environments Namespace>)                                                                                 | (root)    | Environment configuration for the source and/or target environments.                                                  |

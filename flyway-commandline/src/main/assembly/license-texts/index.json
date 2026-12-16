@@ -42,7 +42,8 @@
     "org.gradle:gradle-model-core": "gradle-apache-2.txt",
     "org.gradle:gradle-plugins": "gradle-apache-2.txt",
     "org.gradle:gradle-process-services": "gradle-apache-2.txt",
-    "sqlfluff": "sqlfluff-mit.txt"
+    "sqlfluff": "sqlfluff-mit.txt",
+    "sqlite": "sqlite-public-domain.txt"
   },
   "cached_urls": {
     "https://app.snyk.io/vuln/snyk:lic:nuget:apache.arrow:(Apache-2.0_OR_BSD-2-Clause_OR_MIT_OR_Protobuf)": {

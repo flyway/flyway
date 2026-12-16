@@ -9,6 +9,47 @@
 <div class="col-md-9">
 <!-- BEGIN db-generated release notes -->
   <div class="release">
+        <h2 id="13.15.0">Flyway 13.15.0 (2026-12-16)</h2>
+
+        <h3>New features</h3>
+        <ul>
+            <li>`check -drift` can check every environment in an environment group (Preview)</li>
+            <li>`deploy` can deploy to every environment in an environment group (Preview)</li>
+            <li>Flyway now supports `environment groups`, so you can run a command against several environments at once (Preview)</li>
+            <li>`info` can show every environment in an environment group (Preview)</li>
+            <li>`migrate` can migrate every environment in an environment group (Preview)</li>
+            <li>New `publish.includeSchemaDetails` setting publishes drift results to Flyway Insights without object names or definitions when set to `false`</li>
+            <li>The check -code JSON output now lists the rules that passed in passedRules</li>
+            <li>The new `aggregate` command combines the drift and migrate reports of an environment group into one report, showing which drift and migrations the environments share (Preview)</li>
+            <li>The new `aggregationBucket` setting sets the folder where each environment in a group run writes its report (Preview)</li>
+            <li>The new `check -risk` flag uses an AI model to assess the risk of your pending migrations before you deploy them, and reports it in a new Risk report tab in the check report (Preview)</li>
+            <li>The new `riskMetadata` command collects catalog metadata, such as approximate table sizes, into a file that `check -risk` uses to judge the impact on your real database (Preview)</li>
+        </ul>
+
+        <h3>Changes</h3>
+        <ul>
+            <li>Events published to Flyway Insights now include the installedBy setting, so Insights can show who ran each operation</li>
+        </ul>
+
+        <h3>Database compatibility</h3>
+        <ul>
+            <li>`Native Connectors` mode for `Cassandra` is now generally available, so Flyway no longer shows a preview warning when you connect</li>
+        </ul>
+
+        <h3>Library upgrades</h3>
+        <ul>
+            <li>Upgraded Netty to 4.2.22.Final to address a vulnerability in its HTTP/3 codec</li>
+        </ul>
+
+        <h3>Internal dependency</h3>
+        <ul>
+            <li>Upgraded RgCompare to 1.83.3.7339</li>
+        </ul>
+
+  </div>
+
+
+  <div class="release">
         <h2 id="13.14.0">Flyway 13.14.0 (2026-12-10)</h2>
 
         <h3>New features</h3>
@@ -49,11 +90,6 @@
             <li>bump postgresql driver to 42.7.15</li>
             <li>Update the Databricks JDBC driver to 3.4.6 and the Couchbase Java client to 3.13.1 to pick up fixes for known vulnerabilities in their bundled dependencies</li>
             <li>Update the Nimbus OAuth 2.0 SDK to 11.39.1 and Nimbus JOSE+JWT to 10.11 to pick up fixes for known vulnerabilities in their bundled dependencies</li>
-        </ul>
-
-        <h3>Internal dependency</h3>
-        <ul>
-            <li>Upgraded RgCompare to 1.83.2.7278</li>
         </ul>
 
   </div>

@@ -17,16 +17,12 @@
  * limitations under the License.
  * =========================LICENSE_END==================================
  */
-package org.flywaydb.core.internal.util;
+package org.flywaydb.core.internal.database.h2;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
+import org.flywaydb.core.internal.database.base.InternalTableDialect;
 
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class FeatureFlags {
-    private static final String BLAST_RADIUS_ENVIRONMENT_VARIABLE = "REDGATE_FLYWAY_BLASTRADIUS_FEATURE";
-
-    public static boolean isBlastRadiusEnabled() {
-        return "true".equalsIgnoreCase(System.getenv(BLAST_RADIUS_ENVIRONMENT_VARIABLE));
+public class H2InternalTableDialect extends InternalTableDialect {
+    H2InternalTableDialect(final H2Database database) {
+        super(database);
     }
 }

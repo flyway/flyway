@@ -82,3 +82,4 @@ out/**
 /db-notes-docs.csv
 /resync-notes.csv
 /tmp-resync/
+/downloads/

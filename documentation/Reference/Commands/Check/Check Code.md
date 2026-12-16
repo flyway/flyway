@@ -67,10 +67,15 @@ _Note_:
         "help" : "https://help.red-gate.com/help/flyway-cli12/help_0.aspx?topic=rules/RG06",
         "fixes" : null
       } ]
+    } ],
+    "passedRules" : [ {
+      "code" : "AM04"
     } ]
   } ]
 }
 ```
+
+`passedRules` lists the rules that were run and reported no violations in any script. It is empty when SQLFluff can't parse a script, because the rules couldn't check all of the code.
 
 Suggested fix instructions may optionally be provided as an array on the `fixes` property of the JSON output for some issues. Individual fix instruction may take one of the following formats:
 ```json

@@ -21,6 +21,7 @@ package org.flywaydb.core.internal.database.sqlite;
 
 import org.flywaydb.core.api.configuration.Configuration;
 import org.flywaydb.core.internal.database.base.Database;
+import org.flywaydb.core.internal.database.base.InternalTableDialect;
 import org.flywaydb.core.internal.database.base.Table;
 import org.flywaydb.core.internal.jdbc.JdbcConnectionFactory;
 import org.flywaydb.core.internal.jdbc.StatementInterceptor;
@@ -101,5 +102,10 @@ public class SQLiteDatabase extends Database<SQLiteConnection> {
     @Override
     public boolean useSingleConnection() {
         return true;
+    }
+
+    @Override
+    protected InternalTableDialect createInternalTableDialect() {
+        return new SQLiteInternalTableDialect(this);
     }
 }

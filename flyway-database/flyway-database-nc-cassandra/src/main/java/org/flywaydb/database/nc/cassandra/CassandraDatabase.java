@@ -19,8 +19,6 @@
  */
 package org.flywaydb.database.nc.cassandra;
 
-import static org.flywaydb.core.internal.logging.PreviewFeatureWarning.NATIVE_CONNECTORS;
-import static org.flywaydb.core.internal.logging.PreviewFeatureWarning.logPreviewFeature;
 import static org.flywaydb.core.internal.util.DeprecationUtils.DeprecatedFeatures.CASSANDRA_URL;
 import static org.flywaydb.core.internal.util.DeprecationUtils.printDeprecationNotice;
 
@@ -100,7 +98,6 @@ public class CassandraDatabase extends NativeConnectorsNonJdbc {
 
     @Override
     public void initialize(final ResolvedEnvironment environment, final Configuration configuration) {
-        logPreviewFeature(NATIVE_CONNECTORS + " for " + getDatabaseType());
         connectionType = ConnectionType.API;
 
         if (environment.getUrl().startsWith("jdbc:")) {

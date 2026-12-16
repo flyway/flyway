@@ -62,4 +62,6 @@ Flyway.configure()
 
 Flyway always creates an environment named `default`. If you don't set `environment`, Flyway uses this environment.
 
+`environment` can't be set together with [`environmentGroup`](<Configuration/Flyway Namespace/Flyway Environment Group Setting>). To run a command against several environments, use `environmentGroup` instead. Using an environment setting without naming an environment, such as `-url` or `-connectRetries`, is the same as configuring `default` and using it, so it can't be used with `environmentGroup` either.
+
 Do not define an environment named `default`, as this is intended for internal use where you are not configuring your own environments. Instead, give each environment a descriptive name, such as `development` or `production`, and select it with `environment`.

@@ -114,6 +114,8 @@ nameOnly
 reprovision
 rerunnable
 schemaModel
+aiModel
+riskMetadata
 schema_history
 schema_shadow
 

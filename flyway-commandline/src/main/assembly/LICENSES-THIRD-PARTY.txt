@@ -3060,28 +3060,28 @@ Source: https://app.snyk.io/vuln/snyk:lic:nuget:tomlyn.signed:BSD-2-Clause
 <license-texts/Apache-2.0_OR_BSD-2-Clause_OR_MIT_OR_Protobuf-0.txt>
 -------------------------------------
 -------------------------------------
-tools.jackson.core:jackson-core 3.1.8
+tools.jackson.core:jackson-core 3.1.10
 -------------------------------------
 Source: https://app.snyk.io/vuln/snyk:lic:maven:tools.jackson.core:jackson-core:Apache-2.0
 
 <license-texts/Apache-2.0-0.txt>
 -------------------------------------
 -------------------------------------
-tools.jackson.core:jackson-databind 3.1.8
+tools.jackson.core:jackson-databind 3.1.10
 -------------------------------------
 Source: https://app.snyk.io/vuln/snyk:lic:maven:tools.jackson.core:jackson-databind:Apache-2.0
 
 <license-texts/Apache-2.0-0.txt>
 -------------------------------------
 -------------------------------------
-tools.jackson.dataformat:jackson-dataformat-toml 3.1.8
+tools.jackson.dataformat:jackson-dataformat-toml 3.1.10
 -------------------------------------
 Source: https://app.snyk.io/vuln/snyk:lic:maven:tools.jackson.dataformat:jackson-dataformat-toml:Apache-2.0
 
 <license-texts/Apache-2.0-0.txt>
 -------------------------------------
 -------------------------------------
-tools.jackson.dataformat:jackson-dataformat-xml 3.1.8
+tools.jackson.dataformat:jackson-dataformat-xml 3.1.10
 -------------------------------------
 Source: https://app.snyk.io/vuln/snyk:lic:maven:tools.jackson.dataformat:jackson-dataformat-xml:Apache-2.0
 

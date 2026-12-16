@@ -9,7 +9,9 @@ This namespace contains the configurations specific to the Flyway engine.
 | Setting                                                                                                     | Tier      | Type         | Description                                       |
 |-------------------------------------------------------------------------------------------------------------|-----------|--------------|---------------------------------------------------|
 | [`communityDBSupportEnabled`](<Configuration/Flyway Namespace/Flyway Community DB Support Enabled Setting>) | Community | Boolean      | Enables support for community databases.          |
+| [`aggregationBucket`](<Configuration/Flyway Namespace/Flyway Aggregation Bucket Setting>)                   | Community | String       | The folder for per-environment reports.           |
 | [`environment`](<Configuration/Flyway Namespace/Flyway Environment Setting>)                                | Community | String       | The target environment.                           |
+| [`environmentGroup`](<Configuration/Flyway Namespace/Flyway Environment Group Setting>)                     | Community | String       | The environment group to run commands against.    |
 | [`kerberosConfigFile`](<Configuration/Flyway Namespace/Flyway Kerberos Config File Setting>)                | Teams     | String       | The path to the your Kerberos configuration file. |
 | [`loggers`](<Configuration/Flyway Namespace/Flyway Loggers Setting>)                                        | Community | String array | Loggers to use.                                   |
 | [`reportEnabled`](<Configuration/Flyway Namespace/Flyway Report Enabled Setting>)                           | Community | Boolean      | Whether to enable generating a report file.       |
