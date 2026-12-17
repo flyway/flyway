@@ -72,8 +72,7 @@ public class PostgreSQLConnection extends Connection<PostgreSQLDatabase> {
     @Override
     public void changeCurrentSchemaTo(final Schema schema) {
         try {
-            if (schema.getName().equals(originalSchemaNameOrSearchPath) || originalSchemaNameOrSearchPath.startsWith(
-                schema.getName() + ",") || !schema.exists()) {
+            if (!schema.exists() || schema.getName().equals(jdbcTemplate.queryForString("SELECT current_schema"))) {
                 return;
             }
 
