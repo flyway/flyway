@@ -136,41 +136,35 @@ public class PlaceholderReplacingReader extends FilterReader {
             reader);
     }
 
+    private boolean readPrefix() throws IOException {
+        for (int i = 0; i < prefix.length(); i++) {
+            if (i == buffer.length()) {
+                final int r = super.read();
+                if (r == -1) {
+                    return false;
+                }
+                buffer.append((char) r);
+            }
+            if (buffer.charAt(i) != prefix.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public int read() throws IOException {
         if (replacement == null) {
-
-            // if we have a previous read, then consume it
-            if (buffer.length() > 0) {
+            if (!readPrefix()) {
+                if (buffer.isEmpty()) {
+                    return -1;
+                }
+                // The remaining characters may start another prefix, as in $${name}.
                 final char c = buffer.charAt(0);
                 buffer.deleteCharAt(0);
                 return c;
             }
-
-            // else read ahead by the prefix length
-            int r;
-            do {
-                r = super.read();
-                if (r == -1) {
-                    break;
-                }
-
-                buffer.append((char) r);
-            } while (buffer.length() < prefix.length() && endsWith(buffer, prefix.substring(0, buffer.length())));
-
-            // if the buffer does not contain the prefix
-            if (!endsWith(buffer, prefix)) {
-                // if it contain data, return the first character of it
-                if (buffer.length() > 0) {
-                    final char c = buffer.charAt(0);
-                    buffer.deleteCharAt(0);
-                    return c;
-                }
-                // else return -1
-                return -1;
-            }
-            // if the buffer contained the prefix, wipe the buffer
-            buffer.delete(0, buffer.length());
+            buffer.setLength(0);
 
             // begin reading ahead until we get to the suffix
             final StringBuilder placeholderBuilder = new StringBuilder();

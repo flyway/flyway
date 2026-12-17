@@ -9,6 +9,9 @@ Whether [placeholders](https://documentation.red-gate.com/flyway/flyway-concepts
 
 Note that this setting can be set from [Script Configuration](<Script Configuration>) in addition to project configuration.
 
+In a PostgreSQL migration, a placeholder can immediately follow a dollar-quote delimiter.
+For example, with `name` set to `example`, Flyway expands `$tag$${name}$tag$` to `$tag$example$tag$`.
+
 ## Type
 
 Boolean
