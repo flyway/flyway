@@ -235,6 +235,7 @@ public class BigQueryParser extends Parser {
         }
 
         if (lastTokenIs(tokens, parensDepth, "END")
+            && !"FOR".equalsIgnoreCase(keywordText)
             && !"WHILE".equalsIgnoreCase(keywordText)
             && !"LOOP".equalsIgnoreCase(keywordText)
             && !"AS".equalsIgnoreCase(keywordText)

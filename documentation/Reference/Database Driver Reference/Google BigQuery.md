@@ -27,6 +27,10 @@ We have to map Flyway concepts to Google Big Query - this is how Flyway sees the
 |-------------------|----------------|
 | dataset           | schema         |
 
+### SQL scripts
+
+Flyway sends a `BEGIN ... END` block containing a `FOR ... END FOR` loop to BigQuery as a single statement.
+
 ### Performance
 
 Executing multiple schema changes against GCP BigQuery is comparatively slow as it is optimized for data. You can read more about
