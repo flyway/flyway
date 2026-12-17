@@ -146,7 +146,8 @@ class JdbcTableSchemaHistory extends SchemaHistory {
                             LOG.debug("Schema History table creation failed. Retrying in 1 sec ...");
                             Thread.sleep(1000);
                         } catch (InterruptedException e1) {
-                            // Ignore
+                            Thread.currentThread().interrupt();
+                            throw e;
                         }
                     }
                 }
