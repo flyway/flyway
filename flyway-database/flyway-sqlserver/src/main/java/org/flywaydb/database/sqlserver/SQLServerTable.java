@@ -77,9 +77,8 @@ public class SQLServerTable extends Table<SQLServerDatabase, SQLServerSchema> {
     void dropSystemVersioningIfPresent() throws SQLException {
         /* Column temporal_type only exists in SQL Server 2016+, so the query below won't run in other versions */
         if (database.supportsTemporalTables()) {
-            if (jdbcTemplate.queryForInt("SELECT temporal_type FROM sys.tables WHERE object_id = OBJECT_ID('"
-                + this
-                + "', 'U')") == 2) {
+            if (jdbcTemplate.queryForInt(
+                "SELECT temporal_type FROM sys.tables WHERE object_id = OBJECT_ID(?, 'U')", toString()) == 2) {
                 jdbcTemplate.execute("ALTER TABLE " + this + " SET (SYSTEM_VERSIONING = OFF)");
             }
         }

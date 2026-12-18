@@ -315,16 +315,15 @@ public class SQLServerDatabase extends Database<SQLServerConnection> {
      */
     private List<String> cleanTypes(final Schema[] schemas) throws SQLException {
         final List<String> statements = new ArrayList<>();
-        String schemaList = Arrays.stream(schemas).map(s -> "'" + s.getName() + "'").collect(Collectors.joining(","));
-        if (schemaList.isEmpty()) {
-            schemaList = "''";
-        }
+        final String[] schemaNames = Arrays.stream(schemas).map(Schema::getName).toArray(String[]::new);
+        final String schemaPlaceholders = schemaNames.length == 0 ? "''"
+            : Arrays.stream(schemaNames).map(s -> "?").collect(Collectors.joining(","));
         final List<Map<String, String>> typesAndSchemas = jdbcTemplate.queryForList(""
             + "SELECT t.name as type_name, s.name as schema_name "
             + "FROM sys.types t INNER JOIN sys.schemas s ON t.schema_id = s.schema_id "
             + "WHERE t.is_user_defined = 1 AND s.name IN ("
-            + schemaList
-            + ")");
+            + schemaPlaceholders
+            + ")", (Object[]) schemaNames);
         for (final Map<String, String> typeAndSchema : typesAndSchemas) {
             statements.add("DROP TYPE " + quote(typeAndSchema.get("schema_name"), typeAndSchema.get("type_name")));
         }
