@@ -71,9 +71,7 @@ public class FabricDataWarehouseSchema extends SQLServerSchema {
             "AND eps.name='microsoft_database_tools_support' "
             +
             // Select all objects generated from MS database tools.
-            "WHERE SCHEMA_NAME(obj.schema_id) = '"
-            + name
-            + "' "
+            "WHERE SCHEMA_NAME(obj.schema_id) = ? "
             + "AND eps.major_id IS NULL "
             +
             // Left Excluding JOIN (we are only interested in user defined entries).

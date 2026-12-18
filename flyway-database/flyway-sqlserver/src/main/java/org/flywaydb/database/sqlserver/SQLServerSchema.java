@@ -336,7 +336,8 @@ public class SQLServerSchema extends Schema<SQLServerDatabase, SQLServerTable> {
 
         query.append(" order by create_date desc, object_id desc");
 
-        return jdbcTemplate.query(query.toString(), rs -> new DBObject(rs.getLong("object_id"), rs.getString("name")));
+        return jdbcTemplate.query(query.toString(),
+            rs -> new DBObject(rs.getLong("object_id"), rs.getString("name")), name);
     }
 
     protected StringBuilder getObjectWithParentQuery() {
@@ -352,9 +353,7 @@ public class SQLServerSchema extends Schema<SQLServerDatabase, SQLServerTable> {
             "AND eps.name='microsoft_database_tools_support' "
             +
             // Select all objects generated from MS database tools.
-            "WHERE SCHEMA_NAME(obj.schema_id) = '"
-            + name
-            + "' "
+            "WHERE SCHEMA_NAME(obj.schema_id) = ? "
             + "AND eps.major_id IS NULL "
             +
             // Left Excluding JOIN (we are only interested in user defined entries).
@@ -401,9 +400,7 @@ public class SQLServerSchema extends Schema<SQLServerDatabase, SQLServerTable> {
             final List<String> columns = jdbcTemplate.queryForStringList(""
                 + "SELECT name "
                 + "FROM sys.computed_columns "
-                + "WHERE object_id=OBJECT_ID(N'"
-                + tableName
-                + "')");
+                + "WHERE object_id=OBJECT_ID(?)", tableName);
             for (final String column : columns) {
                 statements.add("ALTER TABLE " + tableName + " DROP COLUMN " + database.quote(column));
             }
@@ -422,10 +419,8 @@ public class SQLServerSchema extends Schema<SQLServerDatabase, SQLServerTable> {
             final String tableName = database.quote(name, table.name);
             final List<String> indexes = jdbcTemplate.queryForStringList(""
                 + "SELECT name FROM sys.indexes "
-                + "WHERE object_id=OBJECT_ID(N'"
-                + tableName
-                + "') "
-                + "AND is_primary_key = 0 AND is_unique_constraint = 0 AND name IS NOT NULL");
+                + "WHERE object_id=OBJECT_ID(?) "
+                + "AND is_primary_key = 0 AND is_unique_constraint = 0 AND name IS NOT NULL", tableName);
             for (final String index : indexes) {
                 statements.add("DROP INDEX " + database.quote(index) + " ON " + tableName);
             }
@@ -446,15 +441,13 @@ public class SQLServerSchema extends Schema<SQLServerDatabase, SQLServerTable> {
                 + "SELECT i.name FROM sys.indexes i "
                 + "JOIN sys.index_columns ic on i.index_id = ic.index_id "
                 + "JOIN sys.columns c ON ic.column_id = c.column_id AND i.object_id = c.object_id "
-                + "WHERE i.object_id=OBJECT_ID(N'"
-                + tableName
-                + "') "
+                + "WHERE i.object_id=OBJECT_ID(?) "
                 + "AND is_primary_key = 0 AND is_unique_constraint = 1 AND i.name IS NOT NULL "
                 + "GROUP BY i.name "
                 +
                 // We can't delete the unique ROWGUIDCOL constraint from a table which has a FILESTREAM column.
                 // It will auto-delete when the table is dropped.
-                "HAVING MAX(CAST(is_rowguidcol AS INT)) = 0 OR MAX(CAST(is_filestream AS INT)) = 0");
+                "HAVING MAX(CAST(is_rowguidcol AS INT)) = 0 OR MAX(CAST(is_filestream AS INT)) = 0", tableName);
             for (final String index : indexes) {
                 statements.add("ALTER TABLE " + tableName + " DROP CONSTRAINT " + database.quote(index));
             }
@@ -533,9 +526,7 @@ public class SQLServerSchema extends Schema<SQLServerDatabase, SQLServerTable> {
         final List<String> statements = new ArrayList<>();
         final List<Map<String, String>> queues = jdbcTemplate.queryForList(""
             + "SELECT name AS queue_name, object_id AS queue_id FROM sys.service_queues "
-            + "WHERE schema_id = schema_id('"
-            + name
-            + "') AND is_ms_shipped = 0;");
+            + "WHERE schema_id = schema_id(?) AND is_ms_shipped = 0;", name);
         if (queues.isEmpty()) {
             return statements;
         }
