@@ -687,11 +687,6 @@
   <build>
     <extensions>
       <extension>
-        <groupId>com.allogy.maven.wagon</groupId>
-        <artifactId>maven-s3-wagon</artifactId>
-        <version>1.2.0</version>
-      </extension>
-      <extension>
         <groupId>org.apache.maven.wagon</groupId>
         <artifactId>wagon-http</artifactId>
         <version>3.5.3</version>
