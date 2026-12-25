@@ -619,8 +619,13 @@ public class ConfigUtils {
             final String variableValue = environmentVariables.getOrDefault(variableName, "");
 
             LOG.debug("Expanding environment variable in config: " + variableName + " -> " + variableValue);
+            // The expanded text is parsed by Properties.load, which interprets
+            // backslash escapes (e.g. \u in a Windows path such as D:\\users).
+            // Escape backslashes in the substituted value, as is already done
+            // for the literal configuration text, so the value is preserved.
+            final String escapedValue = variableValue.replace("\\", "\\\\");
             expandedValue = expandedValue.replaceAll(Pattern.quote(matcher.group(0)),
-                Matcher.quoteReplacement(variableValue));
+                Matcher.quoteReplacement(escapedValue));
         }
 
         return expandedValue;
